@@ -1,1793 +1,1463 @@
+ 
 <!DOCTYPE html>
+<!--
+================================================================================
+🧩 GLOBAL SaaS TF — 랜딩페이지 공용 템플릿 (v1)
+─────────────────────────────────────────────────────────────────────────────
+이 파일은 "위험전화 대신받기(CALL X)" 랜딩의 뼈대만 남긴 재사용 템플릿입니다.
+기능이 달라도 시각/구조/설문 흐름은 동일하게 가져가고, 콘텐츠만 교체합니다.
+ 
+▣ 교체 규칙 (딱 3가지만 기억하세요)
+1) {{...}}          → HTML 안의 텍스트/이미지/링크 슬롯. 반드시 채웁니다.
+2) 📝 교체:          → "여기를 이렇게 바꾸세요" 지시 주석.
+3) i18n 딕셔너리     → 하단 <script>의 I18N.ko / I18N.fr 값을 채웁니다.
+(HTML의 data-i18n="키" 와 1:1로 연결됨. 키 이름은 건드리지 마세요.)
+ 
+▣ 작업 순서 (권장)
+STEP 1. 파일명/제목/설명(meta) 교체
+STEP 2. 브랜드명(BRAND) 교체 — 헤더·푸터·CTA
+STEP 3. 각 섹션 문구를 I18N.ko 에 채움 → I18N.fr 에 동일 키로 번역
+STEP 4. 이미지 3장 준비 (hero 영상 or 포스터, kid/senior 대체 이미지)
+STEP 5. ⚠️ 설문 4문항 정의 — 아래 "SURVEY CONFIG" 블록만 수정
+STEP 6. 로컬에서 열어 KR/FR 토글 확인 → 설문 끝까지 클릭 테스트
+ 
+▣ 절대 건드리지 말 것 (건드리면 깨집니다)
+- data-i18n 의 "키 이름" (값만 바꿉니다)
+- <script> 내부의 함수/로직 (SURVEY CONFIG 블록 제외)
+- CSS 변수(:root) 이름 (색상 값은 STEP 아래 "테마" 안내 참고)
+ 
+▣ 다국어(FR) 미번역 시 동작
+- I18N.fr 에 키가 없으면 자동으로 ko 값으로 fallback 됩니다.
+- 즉 "조용히 한국어가 노출"되므로, 배포 전 FR 키 누락 여부를 꼭 점검하세요.
+================================================================================
+-->
 <html lang="ko">
 <head>
-    <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>SaaS 어드민 - v1.8 (정렬 겹침 해결 + 업데이트 펼치기 고급 + 엔진 상세 모달 확장)</title>
-    <!-- Chart.js (그래프 엔진 추가) -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <style>
-  @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F5F5F7" />
+ 
+<!-- 📝 교체: 브라우저 탭 제목 (기능명 + 한 줄 가치). i18n metaTitle 과 일치시킬 것 -->
+<title>소상공인 AI 전화 대신받기 — 바빠도 고객 전화를 놓치지 않게</title>
+ 
+<!-- 📝 교체: 검색/공유 시 노출되는 설명. i18n metaDescription 과 일치시킬 것 -->
+<meta name="description" content="바빠서 전화를 못 받아도, AI가 대신 응대하고 중요한 고객 연락은 놓치지 않게 해드려요." />
+ 
+<link rel="preconnect" href="jsDelivr - A free, fast,
+ and reliable CDN for JS and Open Source" crossorigin />
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+ />
+<link rel="preconnect" href="https://fonts.googleapis.com"
+ />
+<link rel="preconnect" href="https://fonts.gstatic.com"
+ crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap"
+ rel="stylesheet" />
+ 
+<style>
+/* ============================================================
+🎨 테마 토큰
+기능별로 색을 바꾸고 싶으면 아래 값만 교체하세요.
+- --cobalt : 메인 액션 색 (버튼/포커스). 기능 시그니처 컬러.
+- --signal : 포인트 라임(강조 점). 유지 권장.
+- --danger : 위험/경고 표현.
+나머지 회색 계열(--ink~--line)은 통일감을 위해 유지 권장.
+============================================================ */
+:root{
+--bg:#F5F5F7;
+--surface:#FFFFFF;
+--surface-soft:#EFEFF1;
+--surface-soft-2:#F2F2F4;
+--surface-blue:#EEF2FF;
+--surface-green:#F3F6E9;
+ 
+--ink:#111113;
+--text:#1D1D1F;
+--muted:#6E6E73;
+--subtle:#8E8E93;
+--line:#D9D9DE;
+--line-strong:#C7C7CC;
+ 
+--cobalt:#4664FF;        /* 📝 교체 가능: 기능 시그니처 컬러 */
+--cobalt-hover:#3855EF;  /* 📝 교체 시 --cobalt 보다 약간 진하게 */
+--signal:#C9FF57;
+--danger:#E95360;
+--warning:#E7A62E;
+--success:#229B6D;
+ 
+--radius-control:10px;
+--radius-button:12px;
+--radius-card:18px;
+--radius-media:22px;
+ 
+--page-pad:clamp(16px,4vw,56px);
+--max:1320px;
+--ease:cubic-bezier(.16,1,.3,1);
+--header-h:64px;
+ 
+--font-ko:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+--font-en:"Manrope","Pretendard Variable",Pretendard,sans-serif;
+}
+ 
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg);-webkit-text-size-adjust:100%}
+body{
+min-width:0;overflow-x:hidden;background:var(--bg);color:var(--text);
+font-family:var(--font-ko);font-size:16px;line-height:1.6;letter-spacing:-.018em;
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+html[lang="fr"] body{letter-spacing:-.01em}
+html[lang="ko"] h1,html[lang="ko"] h2,html[lang="ko"] h3,
+html[lang="ko"] p,html[lang="ko"] button,html[lang="ko"] a{word-break:keep-all}
+html[lang="fr"] h1,html[lang="fr"] h2,html[lang="fr"] h3,
+html[lang="fr"] p,html[lang="fr"] button,html[lang="fr"] a{word-break:normal;overflow-wrap:anywhere;hyphens:auto}
+ 
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+img,video{display:block;width:100%;max-width:100%}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid rgba(70,100,255,.26);outline-offset:3px}
+ 
+.container{width:min(100%,var(--max));margin-inline:auto;padding-inline:var(--page-pad)}
+.section{padding:clamp(76px,9vw,136px) 0}
+.section-soft{background:#EFEFF1}
+ 
+.eyebrow{
+display:inline-flex;align-items:center;gap:9px;color:var(--muted);
+font:700 12px/1 var(--font-en);letter-spacing:.08em;text-transform:uppercase;
+}
+.eyebrow::before{
+content:"";width:7px;height:7px;border-radius:50%;background:var(--signal);
+box-shadow:0 0 0 5px rgba(201,255,87,.13);
+}
+ 
+.section-head{
+display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);
+gap:30px;align-items:end;margin-bottom:30px;
+}
+.section-head h2,.survey-intro h2,.trust-copy h2,.faq-head h2{
+margin-top:14px;color:var(--ink);font-size:clamp(38px,5.3vw,72px);
+line-height:1.02;letter-spacing:-.05em;font-weight:620;text-wrap:balance;
+}
+html[lang="fr"] .section-head h2,html[lang="fr"] .survey-intro h2,
+html[lang="fr"] .trust-copy h2,html[lang="fr"] .faq-head h2{letter-spacing:-.035em}
+.section-head>p{justify-self:end;max-width:430px;color:var(--muted);font-size:15px;line-height:1.65}
+ 
+.btn{
+min-height:48px;border:1px solid transparent;border-radius:var(--radius-button);
+padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+font-weight:650;transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease),color .2s var(--ease);
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--cobalt);color:#fff}
+.btn-primary:hover{background:var(--cobalt-hover)}
+.btn-secondary{background:#fff;color:var(--text);border-color:var(--line-strong)}
+.btn-secondary:hover{background:#F8F8FA}
+.btn-dark{background:var(--ink);color:#fff}
+.btn[disabled]{cursor:not-allowed;opacity:.45}
+ 
+/* Header */
+.header{
+position:sticky;top:0;z-index:50;background:rgba(245,245,247,.88);
+border-bottom:1px solid rgba(17,17,19,.08);
+backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.nav{min-height:var(--header-h);display:flex;align-items:center;gap:18px}
+.brand{color:var(--ink);font:700 20px/1 var(--font-en);letter-spacing:-.045em;white-space:nowrap}
+.brand .accent{color:var(--cobalt)}
+.nav-links{
+display:flex;align-items:center;gap:22px;margin-left:28px;
+color:var(--muted);font-size:13px;font-weight:650;
+}
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang-toggle{
+display:inline-flex;align-items:center;border:1px solid var(--line-strong);
+border-radius:999px;padding:3px;background:#fff;
+}
+.lang-toggle button{
+min-width:38px;height:32px;border:0;border-radius:999px;background:transparent;
+color:var(--subtle);font:700 11px/1 var(--font-en);
+}
+.lang-toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.nav .btn{min-height:40px;padding-inline:14px;font-size:13px}
+ 
+/* Hero */
+.hero{
+position:relative;padding:clamp(54px,6.5vw,92px) 0 clamp(48px,6vw,78px);overflow:hidden;
+background:
+radial-gradient(circle at 80% 8%,rgba(70,100,255,.08),transparent 26%),
+radial-gradient(circle at 16% 78%,rgba(201,255,87,.07),transparent 20%),
+linear-gradient(180deg,#FBFBFD,#F5F5F7);
+}
+.hero-grid{
+display:grid;grid-template-columns:minmax(0,1.16fr) minmax(340px,.84fr);
+gap:clamp(34px,6vw,86px);align-items:center;
+}
+.hero-copy{max-width:820px;min-width:0}
+.hero .eyebrow{margin-bottom:20px}
+.hero h1{
+max-width:940px;color:var(--ink);font-size:clamp(54px,7.2vw,106px);
+line-height:.94;letter-spacing:-.062em;font-weight:650;text-wrap:balance;
+}
+html[lang="fr"] .hero h1{font-size:clamp(50px,6.3vw,92px);line-height:.98;letter-spacing:-.045em}
+.hero h1 .soft{display:block;color:#75757A;font-weight:520}
+.hero-sub{max-width:700px;margin-top:24px;color:var(--muted);font-size:clamp(17px,1.55vw,21px);line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:28px}
+.hero-note{width:100%;color:var(--subtle);font-size:13px;font-weight:600}
+.hero-side{min-width:0}
+.video-shell{
+position:relative;min-height:520px;overflow:hidden;border:1px solid #D8D8DC;
+border-radius:var(--radius-media);
+background:
+radial-gradient(circle at 50% 14%,rgba(70,100,255,.11),transparent 28%),
+linear-gradient(145deg,#ECECF0,#E2E2E7);
+box-shadow:0 18px 45px rgba(0,0,0,.055);
+}
+.video-shell video,.video-shell .video-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.video-fallback{
+display:grid;place-items:center;
+background:
+radial-gradient(circle at 50% 22%,rgba(70,100,255,.10),transparent 26%),
+linear-gradient(145deg,#F0F0F3,#E6E6EA);
+color:var(--subtle);font-size:13px;font-weight:650;
+}
+.video-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.02) 40%,rgba(16,20,30,.48) 100%);pointer-events:none}
+.risk-toast{
+position:absolute;left:16px;right:16px;bottom:16px;z-index:2;display:grid;
+grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:15px;border-radius:14px;
+background:rgba(255,255,255,.92);border:1px solid rgba(17,17,19,.09);
+backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.08);
+}
+.risk-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFF0F1;color:var(--danger);font-weight:800}
+.risk-toast strong{display:block;font-size:14px;line-height:1.35}
+.risk-toast p{margin-top:3px;color:var(--muted);font-size:12px;line-height:1.4}
+.risk-state{display:inline-flex;align-items:center;gap:7px;color:#424248;font-size:11px;font-weight:700;white-space:nowrap}
+.risk-state i{width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 4px rgba(201,255,87,.18)}
+.hero-zeros{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-strong);margin-top:28px}
+.hero-zeros>div{padding:16px 14px 0 0}
+.hero-zeros>div+div{padding-left:14px;border-left:1px solid var(--line)}
+.hero-zeros b{display:block;color:var(--ink);font:650 clamp(28px,3vw,40px)/1 var(--font-en)}
+.hero-zeros span{display:block;margin-top:5px;color:var(--muted);font-size:12px}
+ 
+/* Problem */
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.problem-card{
+min-height:430px;display:flex;flex-direction:column;justify-content:space-between;
+padding:24px;border:1px solid var(--line);border-radius:var(--radius-card);
+background:#fff;overflow:hidden;position:relative;box-shadow:0 12px 28px rgba(0,0,0,.035);
+}
+.problem-card:nth-child(1){background:linear-gradient(160deg,#FFFFFF,#F3F4F8)}
+.problem-card:nth-child(2){background:linear-gradient(160deg,#FFFFFF,#F4F5EF)}
+.problem-kicker{display:flex;justify-content:space-between;gap:16px;color:#74747A;font-size:12px;font-weight:700}
+.problem-visual{
+margin:26px 0 24px;min-height:270px;border-radius:14px;border:1px solid rgba(17,17,19,.07);
+background:#fff;display:grid;place-items:center;position:relative;overflow:hidden;
+}
+.problem-photo{width:100%;height:100%;object-fit:cover;display:block}
+.problem-card h3{font-size:clamp(28px,3vw,40px);line-height:1.08;letter-spacing:-.04em;font-weight:600;max-width:620px}
+.problem-card p{margin-top:12px;color:var(--muted);max-width:560px}
+ 
+/* How */
+.how-panel{
+padding:clamp(20px,3vw,34px);border:1px solid var(--line);border-radius:var(--radius-card);
+background:linear-gradient(135deg,#ECEEFA,#F7F7F9 54%,#F0F2EA);box-shadow:0 12px 28px rgba(0,0,0,.035);
+}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.how-step{
+min-height:230px;padding:20px;border:1px solid rgba(17,17,19,.07);border-radius:14px;
+background:rgba(255,255,255,.94);display:flex;flex-direction:column;
+}
+.how-num{color:var(--subtle);font:700 11px/1 var(--font-en);letter-spacing:.06em}
+.how-icon{
+width:44px;height:44px;margin-top:34px;border-radius:12px;display:grid;place-items:center;
+background:var(--surface-blue);color:var(--cobalt);font-weight:800;
+}
+.how-step:nth-child(3) .how-icon{background:#FFF0F1;color:var(--danger)}
+.how-step:nth-child(4) .how-icon{background:var(--surface-green);color:#677B2C}
+.how-step h3{margin-top:auto;font-size:20px;line-height:1.25;letter-spacing:-.03em}
+.how-step p{margin-top:7px;color:var(--muted);font-size:13px;line-height:1.5}
+ 
+/* Survey */
+.survey{background:#F2F2F4;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.survey-shell{
+display:grid;grid-template-columns:minmax(260px,.64fr) minmax(0,1.36fr);
+gap:clamp(34px,6vw,78px);align-items:start;
+}
+.survey-intro{position:sticky;top:calc(var(--header-h) + 28px)}
+.survey-intro h2{font-size:clamp(40px,4.8vw,64px)}
+.survey-intro p{margin-top:18px;color:var(--muted);max-width:430px}
+.survey-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.meta-chip{
+padding:8px 10px;border:1px solid var(--line-strong);border-radius:999px;
+background:rgba(255,255,255,.68);color:var(--muted);font-size:11px;font-weight:700;
+}
+.survey-card{
+min-width:0;padding:clamp(20px,3vw,34px);border:1px solid var(--line-strong);
+border-radius:var(--radius-card);background:#fff;box-shadow:0 16px 36px rgba(0,0,0,.045);overflow:hidden;
+}
+.survey-progress{display:flex;align-items:center;gap:16px;margin-bottom:28px;color:var(--subtle);font:700 12px/1 var(--font-en)}
+.progress-track{flex:1;height:5px;border-radius:999px;background:#EBEBEF;overflow:hidden}
+.progress-bar{height:100%;width:25%;background:var(--cobalt);border-radius:inherit;transition:width .3s var(--ease)}
+#questionViewport{position:relative;overflow:hidden;transition:height .34s var(--ease)}
+.survey-question{display:none}
+.survey-question.active{display:block}
+.survey-question.enter-from-right{animation:qInRight .34s var(--ease) both}
+.survey-question.enter-from-left{animation:qInLeft .34s var(--ease) both}
+.survey-question.leave-to-left{display:block;position:absolute;inset:0;width:100%;animation:qOutLeft .24s ease both;pointer-events:none}
+.survey-question.leave-to-right{display:block;position:absolute;inset:0;width:100%;animation:qOutRight .24s ease both;pointer-events:none}
+@keyframes qInRight{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes qInLeft{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes qOutLeft{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-18px)}}
+@keyframes qOutRight{from{opacity:1;transform:none}to{opacity:0;transform:translateX(18px)}}
+.survey-question h3{font-size:clamp(27px,3.4vw,42px);line-height:1.14;letter-spacing:-.04em;font-weight:600}
+.survey-help{margin-top:10px;color:var(--muted);font-size:14px}
+.option-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:24px}
+.option{
+min-height:62px;border:1px solid var(--line-strong);border-radius:var(--radius-control);
+background:#FCFCFD;color:var(--text);padding:14px 15px;text-align:left;font-weight:620;
+transition:background .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease),transform .18s var(--ease);
+}
+.option:hover{border-color:rgba(70,100,255,.40);background:#F7F8FF}
+.option:active{transform:scale(.99)}
+.option.selected{border-color:var(--cobalt);background:var(--surface-blue);box-shadow:inset 0 0 0 1px var(--cobalt)}
+.subquestion{display:none;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.subquestion.show{display:block;animation:subIn .24s var(--ease) both}
+@keyframes subIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.subquestion h4{font-size:16px;line-height:1.4}
+.survey-actions{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
+.survey-msg{min-height:22px;margin-top:12px;color:var(--danger);font-size:13px}
+.survey-success{display:none}
+.survey-success.show{display:block}
+.survey-success h3{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.04em}
+.survey-success p{margin-top:14px;color:var(--muted)}
+.survey-summary{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#F7F7F9;display:grid;gap:9px}
+.summary-row{display:grid;grid-template-columns:110px 1fr;gap:12px;font-size:13px}
+.summary-row span:first-child{color:var(--subtle)}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+ 
+/* Use cases */
+.usecase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.usecase-card{
+min-height:440px;border:1px solid var(--line);border-radius:var(--radius-card);
+background:#fff;padding:22px;display:flex;flex-direction:column;box-shadow:0 12px 28px rgba(0,0,0,.03);
+}
+.usecase-card:nth-child(2){background:#F7F7F9}
+.usecase-card:nth-child(3){background:#F4F5EE}
+.usecase-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--subtle);font:700 11px/1 var(--font-en)}
+.status-pill{
+display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);
+border-radius:999px;background:#fff;color:var(--muted);font-size:11px;font-weight:700;
+}
+.status-pill i{width:7px;height:7px;border-radius:50%;background:var(--signal)}
+.usecase-visual{
+flex:1;min-height:180px;display:flex;align-items:center;justify-content:center;
+margin:28px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.case-flow{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;color:var(--muted);font-size:12px;text-align:center}
+.case-node{padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.78)}
+.case-arrow{color:var(--cobalt);font:700 18px/1 var(--font-en)}
+.usecase-card h3{font-size:clamp(26px,2.6vw,36px);line-height:1.08;letter-spacing:-.04em;font-weight:600}
+.usecase-card>p{margin-top:12px;color:var(--muted);font-size:14px}
+ 
+/* Trust */
+.trust-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(34px,6vw,84px);align-items:start}
+.trust-copy p{margin-top:20px;color:var(--muted);max-width:560px}
+.trust-list{border-top:1px solid var(--line-strong)}
+.trust-item{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--line-strong)}
+.trust-index{font:700 12px/1 var(--font-en);color:var(--subtle);padding-top:6px}
+.trust-item h3{font-size:22px;line-height:1.25;letter-spacing:-.03em}
+.trust-item p{margin-top:7px;color:var(--muted);font-size:14px}
+ 
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.faq-item{border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 16px;box-shadow:0 8px 20px rgba(0,0,0,.025)}
+.faq-question{
+width:100%;min-height:64px;border:0;background:transparent;display:flex;align-items:center;
+justify-content:space-between;gap:16px;text-align:left;font-weight:650;color:var(--text);
+}
+.faq-question b{color:var(--subtle);font-size:22px;font-weight:500;transition:transform .2s var(--ease)}
+.faq-item.open .faq-question b{transform:rotate(45deg)}
+.faq-answer{display:none;padding:0 0 17px;color:var(--muted);font-size:14px;line-height:1.65}
+.faq-item.open .faq-answer{display:block}
+ 
+/* Final */
+.final-cta{padding:46px 0 clamp(92px,9vw,130px)}
+.final-box{
+display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:34px;align-items:end;
+padding:clamp(28px,5vw,56px);border:1px solid var(--line);border-radius:var(--radius-media);
+background:linear-gradient(135deg,#ECEEFA,#F7F7F9 56%,#EFF1E8);
+}
+.final-box h2{font-size:clamp(44px,6vw,82px);line-height:.98;letter-spacing:-.055em;font-weight:620;text-wrap:balance}
+.final-side p{color:var(--muted);max-width:470px;margin-bottom:22px}
+.footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--subtle);font-size:12px;background:#EFEFF1}
+.footer-inner{display:flex;justify-content:space-between;gap:18px;align-items:center}
+.mobile-sticky{display:none}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
+.reveal.visible{opacity:1;transform:none}
+ 
+@media(max-width:1000px){
+.nav-links{display:none}
+.hero-grid,.survey-shell,.trust-grid,.final-box{grid-template-columns:1fr}
+.hero h1{max-width:900px}
+.hero-side{max-width:760px}
+.survey-intro{position:static}
+.how-grid{grid-template-columns:1fr 1fr}
+.usecase-grid{grid-template-columns:1fr}
+.usecase-card{min-height:auto}
+}
+ 
 
-  /* ===============================
-     Design Tokens  (Blue × Teal × Slate)
-  =============================== */
-  :root{
-    /* Brand */
-    --brand-primary:#2563EB; --brand-primary-600:#1D4ED8; --brand-dark:#1E3A8A;
-    --brand-grad-from:#2563EB; --brand-grad-to:#0EA5E9;
 
-    /* Surface / Neutral */
-    --bg:#F9FAFB; --surface:#FFFFFF; --surface-2:#F1F5F9;
-    --border:#E2E8F0; --border-strong:#CBD5E1; --shadow:0 6px 18px rgba(0,0,0,.06);
-
-    /* Text */
-    --text:#1E293B; --text-2:#475569; --muted:#94A3B8;
-
-    /* Semantic */
-    --success:#14B8A6; --success-bg:#ECFDF5;
-    --error:#DC2626; --error-bg:#FEF2F2; --warning:#F59E0B;
-
-    /* Radius */
-    --r-sm:8px; --r-md:12px; --r-lg:16px;
-
-    /* Layout */
-    --sidebar-w:280px;
-  }
-
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{font-family:'Malgun Gothic','맑은 고딕',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;color:var(--text);background:var(--bg)}
-  .material-symbols-outlined{font-size:20px;vertical-align:middle;margin-right:8px}
-
-  /* ===============================
-     Layout
-  =============================== */
-  .admin-wrapper{display:flex;min-height:100vh}
-
-  /* Sidebar */
-  .sidebar{width:var(--sidebar-w);background:var(--surface);box-shadow:2px 0 14px rgba(0,0,0,.04);padding-bottom:24px;overflow-y:auto;flex-shrink:0}
-  .logo{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
-  .logo img{width:84px;height:32px;object-fit:contain}
-  .logo-text{font-size:19px;font-weight:800;color:#1E3A8A}
-
-  .main-menu-toggle{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;color:var(--text-2);border-left:4px solid transparent;border-radius:0 var(--r-sm) var(--r-sm) 0;transition:background .2s,border-color .2s,color .2s}
-  .main-menu-toggle:hover{background:#F1F5F9}
-  .main-menu-toggle.active{background:var(--surface-2);color:var(--brand-dark);border-left-color:var(--brand-primary)}
-  .menu-arrow{font-size:18px}
-  .submenu-list{list-style:none;margin:0;padding:0;overflow:hidden;max-height:0;transition:max-height .28s ease}
-  .submenu-list.open{max-height:520px}
-  .submenu-list li a{display:flex;align-items:center;gap:8px;padding:10px 18px 10px 46px;text-decoration:none;color:var(--muted);border-left:3px solid transparent;border-radius:0 var(--r-sm) var(--r-sm) 0}
-  .submenu-list li a:hover{background:#F5F6FA;color:var(--brand-dark)}
-  .submenu-list li a.active{background:var(--surface-2);color:var(--brand-primary);font-weight:700;border-left-color:var(--brand-primary)}
-
-  .main-content{flex:1;display:flex;flex-direction:column;min-height:100vh}
-
-  /* Header */
-  .header{
-    padding:12px 18px;
-    background:linear-gradient(90deg,#2563EB 0%,#0EA5E9 100%);
-    color:#fff;box-shadow:0 3px 20px rgba(37,99,235,.25);
-    display:flex;justify-content:space-between;align-items:center
-  }
-  .header-left{display:flex;align-items:center;gap:12px}
-  .header-right{display:flex;align-items:center;gap:12px}
-  .search-bar input{width:300px;font-size:14px;padding:10px 14px 10px 42px;border-radius:999px;border:1px solid transparent;background:#fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="%2394A3B8"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.49 21.49 20 15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>') no-repeat 14px center}
-  .status-badge{margin-left:6px;background:rgba(0,0,0,.25);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
-  .help-link{color:#fff;text-decoration:none;opacity:.9}
-  .help-link:hover{opacity:1}
-
-  .content-area{padding:26px}
-  .page-header{display:flex;justify-content:flex-end;margin-bottom:18px}
-  .current-menu-path{font-size:13px;color:var(--muted)}
-
-  /* Card / Alerts / Tabs */
-  .card{background:var(--surface);border-radius:14px;padding:24px;margin-bottom:24px;box-shadow:var(--shadow);border:1px solid #B8B8B8}
-  .card-header{font-size:20px;font-weight:800;color:var(--brand-dark);margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid rgba(37,99,235,.45)}
-  .alert-info{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:10px;background:rgba(219,234,254,.7);color:var(--brand-dark);border-left:5px solid var(--brand-primary);font-size:14px;margin:16px 0}
-
-  .tabs{display:flex;gap:6px;border:none;margin-bottom:16px}
-  .tab-btn{border:none;background:#EFF6FF;color:var(--brand-dark);padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;transition:.2s}
-  .tab-btn:hover{background:var(--brand-primary);color:#fff}
-  .tab-btn.active{background:linear-gradient(90deg,var(--brand-grad-from),var(--brand-grad-to));color:#fff;font-weight:700;transform:translateY(-1px);box-shadow:0 3px 10px rgba(37,99,235,.25)}
-  .submenu-content{display:none!important}
-  .submenu-content.active{display:block!important}
-  .tab-content{display:none}
-  .tab-content.active{display:block}
-
-  /* Inputs / Selects */
-  input,select,button{font:inherit}
-  .select{position:relative;display:inline-flex;align-items:center}
-  select, input[type="text"]{
-    background:#fff;border:1px solid var(--border-strong);color:var(--text);
-    border-radius:10px;padding:10px 12px;outline:none;transition:border-color .15s, box-shadow .15s;
-  }
-  select:focus,input[type="text"]:focus{border-color:var(--brand-primary);box-shadow:0 0 0 4px rgba(37,99,235,.14)}
-  select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:36px;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="%2394A3B8"><path d="M7 10l5 5 5-5z"/></svg>');background-repeat:no-repeat;background-position:right 10px center;background-size:18px 18px}
-
-  /* Multi-select */
-  .multi{position:relative}
-  .multi-toggle{min-width:180px;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border-strong);border-radius:10px;padding:10px 12px;cursor:pointer}
-  .multi-panel{position:absolute;z-index:10;top:calc(100% + 6px);left:0;min-width:260px;background:#fff;border:1px solid var(--border-strong);border-radius:12px;box-shadow:var(--shadow);padding:8px;display:none;max-height:280px;overflow:auto}
-  .multi.open .multi-panel{display:block}
-  .multi-search{width:100%;margin:6px 0 8px}
-  .multi-option{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;cursor:pointer}
-  .multi-option:hover{background:#F5F6FA}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{background:#F1F5F9;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px}
-
-  .btn-reset{border:1px solid var(--border-strong);background:#fff;color:var(--text-2);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
-  .btn-reset:hover{background:#F5F6FA}
-
-  .filter-bar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #DCDCDC;border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
-  .filter-bar label{font-size:14px;color:var(--text-2);font-weight:700}
-
-  /* Table */
-  .styled-table{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:10px}
-  .styled-table thead tr th{
-    background:#EAF2FF;
-    color:#334155;font-weight:800;font-size:13.5px;
-    padding:14px 40px 14px 16px;
-    border-bottom:1px solid var(--border); position:relative; user-select:none;
-    text-align:center; vertical-align:middle; line-height:1.25;
-  }
-  .th-label{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;max-width:100%}
-  .styled-table tbody tr{box-shadow:var(--shadow);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.96)}
-  .styled-table tbody tr td{padding:15px 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--text);font-size:15px;line-height:1.55;text-align:center;}
-  .styled-table tbody tr td:first-child{border-left:1px solid var(--border);border-top-left-radius:12px;border-bottom-left-radius:12px}
-  .styled-table tbody tr td:last-child{border-right:1px solid var(--border);border-top-right-radius:12px;border-bottom-right-radius:12px}
-  .styled-table tbody tr:hover td{background:rgba(37,99,235,.08);transition:background .2s ease}
-  .history-table th, .history-table td{text-align:center}
-  .history-table tbody td{font-size:.9em}
-
-  .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
-  .tag-active{background:var(--success-bg);color:var(--success)}
-  .tag-inactive{background:var(--error-bg);color:var(--error)}
-  .flag-icon{width:18px;height:12px;margin-right:8px;border:1px solid #ddd;border-radius:2px;object-fit:cover;vertical-align:middle;background:#eee}
-
-  /* 정렬 토글 */
-  .sorter{
-    position:absolute; right:10px; top:50%; transform:translateY(-50%);
-    display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
-  }
-  .sort-toggle{
-    width:24px; height:24px; border:1px solid transparent; border-radius:6px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    cursor:pointer; background:transparent; padding:0;
-  }
-  .sort-toggle:hover{ background:#F3F5FF; border-color:#E3E6FF; }
-  .sort-icon{ line-height:1; font-size:11px; height:10px; display:block; user-select:none; }
-  .sort-up{ color:#9AA3AF; margin-top:1px; }
-  .sort-down{ color:#9AA3AF; margin-bottom:1px; }
-  [aria-sort="ascending"] .sort-up{ color:#2563EB; font-weight:800; }
-  [aria-sort="ascending"] .sort-down{ color:#D0D3E2; }
-  [aria-sort="descending"] .sort-down{ color:#2563EB; font-weight:800; }
-  [aria-sort="descending"] .sort-up{ color:#D0D3E2; }
-  .sort-toggle:focus-visible{
-    outline:3px solid rgba(37,99,235,.35); outline-offset:1px; border-color:#93C5FD;
-  }
-
-  /* Info icon */
-  .info-icon{
-    font-family:'Material Symbols Outlined';
-    font-size:18px; color:#2563EB; margin-left:6px; cursor:pointer; position:relative; vertical-align:middle;
-  }
-  .info-icon:hover::after{
-    content:attr(data-info);
-    position:absolute; top:22px; left:50%; transform:translateX(-50%);
-    background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 10px;
-    font-size:13px; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.1); z-index:20;
-    font-family:'Malgun Gothic','맑은 고딕',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-    line-height:1.35;
-  }
-
-  /* Modal */
-  .modal{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); align-items:center; justify-content:center; z-index:200; }
-  .modal-content{ background:#fff; padding:24px 28px; border-radius:12px; min-width:360px; max-width:720px; box-shadow:0 10px 30px rgba(0,0,0,.18); }
-  .modal h3{ margin:0 0 10px 0; color:var(--brand-primary); font-size:18px; border-bottom:1px solid var(--border); padding-bottom:8px; }
-  .modal h4{ margin:14px 0 6px; font-size:15px; color:#333 }
-  .kv{display:grid; grid-template-columns:120px 1fr; gap:8px 14px; font-size:14px}
-  .kv div:nth-child(odd){color:#666}
-  .bul{margin:6px 0 10px 18px; padding-left:0}
-  .bul li{margin:2px 0; font-size:14px}
-  .metric{display:flex; gap:8px; flex-wrap:wrap}
-  .metric .chip{border:1px dashed #BFDBFE; background:#EFF6FF; color:#1D4ED8}
-  .btn-close{ background:var(--brand-primary); color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; margin-top:12px; font-weight:700; }
-  </style>
+    @media(max-width:767px){
+:root{--page-pad:clamp(16px,5vw,22px);--header-h:56px}
+.section{padding:64px 0 72px}
+.nav{min-height:56px}
+.brand{font-size:18px}
+.nav .btn{display:none}
+.lang-toggle button{min-width:36px;height:30px}
+.hero{padding:44px 0 48px}
+.hero-grid{display:flex;flex-direction:column;gap:28px}
+.hero h1{font-size:clamp(42px,12vw,58px);line-height:.99;letter-spacing:-.052em}
+html[lang="fr"] .hero h1{font-size:clamp(39px,10.6vw,51px);line-height:1.03}
+.hero-sub{font-size:16px}
+.hero-actions{margin-top:24px}
+.hero-actions .btn-secondary{display:none}
+.video-shell{min-height:400px}
+.risk-toast{left:12px;right:12px;bottom:12px;grid-template-columns:auto 1fr}
+.risk-state{grid-column:2}
+.hero-zeros span{font-size:11px;line-height:1.4}
+.section-head{grid-template-columns:1fr;gap:14px;margin-bottom:22px}
+.section-head h2,.survey-intro h2,.trust-copy h2,.faq-head h2{font-size:clamp(34px,9.3vw,46px)}
+.section-head>p{justify-self:start}
+.problem-grid{grid-template-columns:1fr}
+.problem-card{min-height:0;padding:18px}
+.problem-visual{min-height:230px;margin:20px 0}
+ 
+#how.section{padding:56px 0 60px}
+#how .section-head{margin-bottom:18px}
+#how .section-head h2{font-size:clamp(32px,8.7vw,40px);line-height:1.05}
+#how .section-head>p{font-size:13px;line-height:1.5}
+#how .how-panel{padding:8px;border-radius:16px}
+#how .how-grid{display:block;overflow:hidden;border:1px solid rgba(17,17,19,.07);border-radius:13px;background:rgba(255,255,255,.94)}
+#how .how-step{
+min-height:0;padding:12px 12px;border:0;border-radius:0;background:transparent;display:grid;
+grid-template-columns:26px 38px minmax(0,1fr);
+grid-template-areas:"num icon title" "num icon desc";column-gap:10px;row-gap:2px;align-items:center;
+}
+#how .how-step + .how-step{border-top:1px solid var(--line)}
+#how .how-num{grid-area:num;align-self:start;padding-top:5px;font-size:10px}
+#how .how-icon{grid-area:icon;width:36px;height:36px;margin:0;border-radius:10px;font-size:13px}
+#how .how-step h3{grid-area:title;margin:0;font-size:16px;line-height:1.28;letter-spacing:-.025em}
+#how .how-step p{grid-area:desc;margin:2px 0 0;font-size:12px;line-height:1.4}
+ 
+#survey.section{padding:52px 0 58px}
+#survey .survey-shell{gap:18px}
+#survey .survey-intro h2{margin-top:10px;font-size:clamp(32px,8.7vw,40px);line-height:1.05}
+#survey .survey-intro p{margin-top:10px;font-size:13px;line-height:1.48}
+#survey .survey-meta{gap:6px;margin-top:12px}
+#survey .meta-chip{padding:6px 8px;font-size:10px}
+#survey .survey-card{padding:14px 14px 12px;border-radius:14px}
+#survey .survey-progress{gap:10px;margin-bottom:14px;font-size:10px}
+#survey .progress-track{height:4px}
+#survey .survey-question h3{font-size:clamp(22px,6.2vw,28px);line-height:1.15;letter-spacing:-.035em}
+#survey .survey-help{margin-top:5px;font-size:11.5px;line-height:1.4}
+#survey .option-grid{gap:7px;margin-top:12px}
+/* 옵션 개수에 따라 컬럼 조정: 3~5개 옵션은 2열, 서술형 긴 옵션은 1열 권장 */
+#survey .option{min-height:44px;padding:9px 10px;border-radius:9px;font-size:13px;line-height:1.3}
+#survey .subquestion{margin-top:12px;padding-top:12px}
+#survey .subquestion h4{font-size:13px;line-height:1.35}
+#survey .subquestion .option-grid{margin-top:9px}
+#survey .survey-actions{margin-top:14px}
+#survey .survey-actions .btn{min-height:42px;padding-inline:14px;font-size:13px}
+#survey .survey-msg{min-height:16px;margin-top:6px;font-size:11px;line-height:1.35}
+ 
+#usecases.section{padding:56px 0 60px}
+#usecases .section-head{gap:12px;margin-bottom:18px}
+#usecases .section-head h2{font-size:clamp(32px,8.7vw,40px);line-height:1.05}
+#usecases .section-head>p{font-size:13px;line-height:1.48}
+#usecases .usecase-grid{gap:8px}
+#usecases .usecase-card{min-height:0;padding:14px 15px 15px;border-radius:14px}
+#usecases .usecase-top{font-size:10px}
+#usecases .status-pill{gap:5px;padding:6px 8px;font-size:10px}
+#usecases .status-pill i{width:6px;height:6px}
+#usecases .usecase-visual{flex:none;min-height:0;margin:11px 0 13px;padding:10px 0}
+#usecases .case-flow{gap:6px;font-size:11px}
+#usecases .case-node{padding:8px 9px;border-radius:8px}
+#usecases .case-arrow{font-size:15px}
+#usecases .usecase-card h3{font-size:22px;line-height:1.13;letter-spacing:-.035em}
+#usecases .usecase-card>p{margin-top:7px;font-size:12.5px;line-height:1.43}
+ 
+.summary-row{grid-template-columns:90px 1fr}
+.faq-grid{grid-template-columns:1fr}
+.final-box{padding:22px}
+.final-box h2{font-size:clamp(38px,11vw,52px)}
+.footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.footer-inner{display:grid}
+.mobile-sticky{
+position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;
+display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 13px;
+border:1px solid rgba(17,17,19,.09);border-radius:14px;background:rgba(255,255,255,.92);
+backdrop-filter:blur(16px);box-shadow:0 14px 38px rgba(0,0,0,.10);
+transform:translateY(140%);transition:transform .3s var(--ease);
+}
+.mobile-sticky.show{transform:none}
+.mobile-sticky small{color:var(--muted);font-size:11px;font-weight:650;line-height:1.35;max-width:150px}
+.mobile-sticky .btn{min-height:42px;padding-inline:14px;font-size:12px}
+}
+ 
+@media(max-width:380px){
+.hero h1{font-size:40px}
+html[lang="fr"] .hero h1{font-size:37px}
+.video-shell{min-height:360px}
+.hero-zeros>div{padding-right:8px}
+.hero-zeros>div+div{padding-left:8px}
+.hero-zeros b{font-size:28px}
+#how .how-step{grid-template-columns:23px 34px minmax(0,1fr);padding:11px;column-gap:8px}
+#how .how-icon{width:34px;height:34px}
+#how .how-step h3{font-size:15px}
+#survey .survey-card{padding:13px 12px}
+#survey .option{padding:8px 9px;font-size:12.5px}
+#usecases .usecase-card h3{font-size:21px}
+}
+ 
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.reveal{opacity:1;transform:none}
+}
+</style>
 </head>
+ 
 <body>
-  <div class="admin-wrapper">
-    <!-- Sidebar -->
-    <div class="sidebar">
-      <div class="logo">
-        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsq4mjs8rl_RbgtDrGGgUgMPB__9mCVN730Q&s" alt="로고1"/>
-        <div class="logo-text">SaaS Admin</div>
-      </div>
-
-      <a class="main-menu-toggle" data-menu="menu-saas">
-        <div><span class="material-symbols-outlined">shopping_cart</span> SaaS 상품 관리</div>
-        <span class="material-symbols-outlined menu-arrow">chevron_right</span>
-      </a>
-      <ul class="submenu-list" id="menu-saas">
-        <li><a href="#" class="submenu-link" data-target="content-saas-product">상품 / 기능 정의</a></li>
-      </ul>
-
-      <a class="main-menu-toggle" data-menu="menu-client">
-        <div><span class="material-symbols-outlined">business</span> 고객사 관리</div>
-        <span class="material-symbols-outlined menu-arrow">chevron_right</span>
-      </a>
-      <ul class="submenu-list" id="menu-client">
-        <li><a href="#" class="submenu-link" data-target="content-client-iam">관리자 ID 관리</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-client-tos">고객사 약관 설정</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-client-privacy">고객사 개인정보처리방침 설정</a></li>
-      </ul>
-
-      <a class="main-menu-toggle active" data-menu="menu-operation">
-        <div><span class="material-symbols-outlined">settings_suggest</span> 서비스 운영</div>
-        <span class="material-symbols-outlined menu-arrow">chevron_right</span>
-      </a>
-      <ul class="submenu-list open" id="menu-operation">
-        <li style="margin-top:10px;"><a href="#" class="submenu-link" data-target="content-ai-model">AI 모델 정보 관리</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-troubleshooting">장애처리</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-tech-support">기술지원</a></li>
-        <li><a href="#" class="submenu-link active" data-target="content-operation-report">운영/분석 리포트</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-data-collection">데이터 수집 관리</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-ab-test">AB테스트 관리</a></li>
-      </ul>
-
-      <a class="main-menu-toggle" data-menu="menu-billing">
-        <div><span class="material-symbols-outlined">receipt</span> 청구/수납</div>
-        <span class="material-symbols-outlined menu-arrow">chevron_right</span>
-      </a>
-      <ul class="submenu-list" id="menu-billing">
-        <li><a href="#" class="submenu-link" data-target="content-billing-report">과금리포트</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-billing-invoice">인보이스</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-billing-payment">수납</a></li>
-      </ul>
-
-      <a class="main-menu-toggle" data-menu="menu-security">
-        <div><span class="material-symbols-outlined">security</span> 보안 및 컴플라이언스</div>
-        <span class="material-symbols-outlined menu-arrow">chevron_right</span>
-      </a>
-      <ul class="submenu-list" id="menu-security">
-        <li><a href="#" class="submenu-link" data-target="content-security">보안</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-compliance">컴플라이언스</a></li>
-      </ul>
-
-      <a class="main-menu-toggle" data-menu="menu-settings">
-        <div><span class="material-symbols-outlined">tune</span> 일반 설정</div>
-        <span class="material-symbols-outlined menu-arrow">chevron_right</span>
-      </a>
-      <ul class="submenu-list" id="menu-settings">
-        <li><a href="#" class="submenu-link" data-target="content-settings-language">언어 설정</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-settings-display">화면 설정</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-settings-call">통화 설정</a></li>
-        <li><a href="#" class="submenu-link" data-target="content-settings-tutorial">시작하기 튜토리얼</a></li>
-      </ul>
-    </div>
-
-    <!-- Main -->
-    <div class="main-content">
-      <div class="header">
-        <div class="header-left">
-          <div class="search-bar"><input type="text" placeholder="통합 검색창"/></div>
-        </div>
-        <div class="header-right">
-          <span class="user-info">로그인 상태: <b>Maxis Operator</b></span>
-          <span class="status-badge">서비스 상태: 정상</span>
-          <a href="#" class="help-link"><span class="material-symbols-outlined" style="font-size:16px;margin-right:0;">help</span> Help</a>
-        </div>
-      </div>
-
-      <div class="content-area">
-        <div class="page-header">
-          <div class="current-menu-path">홈 <span style="margin: 0 5px;">&gt;</span> 서비스 운영 <span style="margin: 0 5px;">&gt;</span> <span id="current-submenu-title" style="font-weight:700;">운영/분석 리포트</span></div>
-        </div>
-
-        <!-- ========================= AI 모델 정보 관리 (원본 유지) ========================= -->
-        <div class="submenu-content" id="content-ai-model">
-          <div class="card">
-            <div class="card-header">
-              AI 모델 정보 관리
-              <span style="font-size:13px;font-weight:500;color:#6c757d;">(U+ 관리자 : 전체 고객사 조회, 고객사 관리자: 조회 전용)</span>
-            </div>
-
-            <div class="tabs">
-              <button class="tab-btn active" data-target="tab-ondev-model">
-                <span class="material-symbols-outlined" style="font-size:18px;">phone_android</span> On-device AI모델
-              </button>
-              <button class="tab-btn" data-target="tab-cloud-model">
-                <span class="material-symbols-outlined" style="font-size:18px;">cloud_circle</span> Cloud AI모델
-              </button>
-            </div>
-
-            <!-- On-device 탭 -->
-            <div id="tab-ondev-model" class="tab-content active">
-              <h4 style="margin-top:4;color:var(--brand-dark);border-bottom:1px dashed #e5e5f5;padding-bottom:5px;">
-                <span class="material-symbols-outlined" style="font-size:18px;">list_alt</span> 고객사별 온디바이스 모델 현황 (최신 버전 조회 전용)
-              </h4>
-              <p class="alert-info"><span class="material-symbols-outlined" style="margin-right:5px;">check_circle</span> 본 현황은 ixi-O 어드민 배포 정보를 연동하여 최신 모델 버전/지원 언어를 조회합니다.</p>
-
-              <!-- 현황 테이블 -->
-              <table class="styled-table" id="status-table">
-                <thead>
-                  <tr>
-                    <th data-key="customer"><span class="th-label">고객사/통신사</span><span class="sorter"></span></th>
-                    <th data-key="engine"><span class="th-label">AI 엔진 유형</span><span class="sorter"></span></th>
-                    <th data-key="version"><span class="th-label">버전 번호</span><span class="sorter"></span></th>
-                    <th data-key="os"><span class="th-label">OS 타입</span><span class="sorter"></span></th>
-                    <th data-key="title"><span class="th-label">제목</span><span class="sorter"></span></th>
-                    <th data-key="update"><span class="th-label">업데이트 내용</span><span class="sorter"></span></th>
-                    <th data-key="addr"><span class="th-label">AI 엔진 주소</span><span class="sorter"></span></th>
-                    <th data-key="date"><span class="th-label">적용 일자</span><span class="sorter"></span></th>
-                    <th data-key="latest"><span class="th-label">최신 버전</span><span class="sorter"></span></th>
-                  </tr>
-                </thead>
-                <tbody id="status-body">
-                  <tr class="current-version">
-                    <td><img class="flag-icon" src="https://i.namu.wiki/i/aeSe4AZuxZsAfcgnDlTVHGEVsuItrRvjUwfY1AFTpkXeeywz5JfVldUDHpC0Eiz0KroS_sUTwTEUNie1pSn665853F2wTBZeIyyHuYfh5QZWFlTA54-UilDoRWE4uJ8Tt2YAB4965p7jfAdrpbv9Wg.svg" alt="KR"/>LG U+</td>
-                    <td>ITN</td>
-                    <td>1.0.3</td>
-                    <td title="iOS">iOS</td>
-                    <td title="경량 모델 배포">경량 모델 배포</td>
-                    <td class="col-update" title="한국어 정확도 향상">한국어 정확도 향상</td>
-                    <td title="https://aimodel.aicall-lgu.com/zi..">https://aimodel.aicall-lgu.com/zi..</td>
-                    <td>2025-09-15</td>
-                    <td><span class="tag tag-active">CURRENT</span></td>
-                  </tr>
-                  <tr>
-                    <td><img class="flag-icon" src="https://i.namu.wiki/i/MnbeLtExAcOYQWwr6vTUkMycXez3BCr9b-ZNCSmx5LW9HuTAeLodhzJt53S6IyDlXo3ncyGunnR8HgeoReMmUqgvHtYKk0sIleF-FRAMnOH0MODhKwUjStbbOGEHdwjJRYFCnP9q2YhlY0HSrICqjQ.svg" alt="MY"/>Maxis</td>
-                    <td>STT/NR</td>
-                    <td>1.0.2</td>
-                    <td title="iOS">iOS</td>
-                    <td title="3월 CVT 입고 모델">3월 CVT 입고 모델</td>
-                    <td class="col-update" title="STT 추가 데이터 학습 버전">STT 추가 데이터 학습 버전</td>
-                    <td title="https://aimodel.aicall-lgu.com/zi..">https://aimodel.aicall-lgu.com/zi..</td>
-                    <td>2025-09-01</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td><img class="flag-icon" src="https://i.namu.wiki/i/0qNHR6QhC1NiOo9X68WyHowrGtxRh2AaNGjbZMffbBw6E5chzDLNtFZR_tqPWGR2ntEXqtE0hkTkrbHCLbn9qw4QpqUYvyI8YLG-RS435d5jsFnQuJxulcElN5WIPgytVmhDutLdsUff8bVKUl7WZg.svg" alt="SG"/>StarHub</td>
-                    <td>VP</td>
-                    <td>1.0.35</td>
-                    <td title="Android">Android</td>
-                    <td title="잡음 제거 및 음성 감지 정확도 개선">잡음 제거 및 음성 감지 정확도 개선</td>
-                    <td class="col-update" title="싱가포르 만다린/타밀 베타 포함">싱가포르 만다린/타밀 베타 포함</td>
-                    <td title="https://aimodel.aicall-lgu.com/zi..">https://aimodel.aicall-lgu.com/zi..</td>
-                    <td>2025-08-16</td>
-                    <td><span class="tag tag-inactive">미적용</span></td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <hr style="border:0;border-top:1px solid #edeffd;margin:30px 0"/>
-
-              <h4 style="color:var(--brand-dark);border-bottom:1px dashed #e5e5f5;padding-bottom:5px;">
-                <span class="material-symbols-outlined" style="font-size:18px;">history</span> 전체 버전 배포 이력 (조회 전용)
-              </h4>
-
-              <!-- 필터 바 -->
-              <div class="filter-bar" id="history-filter-bar">
-                <label for="history-customer">고객사/통신사</label>
-                <div class="select">
-                  <select id="history-customer" aria-label="고객사/통신사">
-                    <option value="__all__">전체</option>
-                  </select>
-                </div>
-
-                <div class="multi" id="engine-multi">
-                  <div class="multi-toggle" role="button" aria-expanded="false">AI 엔진 유형<span class="material-symbols-outlined">expand_more</span></div>
-                  <div class="multi-panel" role="listbox" aria-multiselectable="true">
-                    <input class="multi-search" type="text" placeholder="검색"/>
-                  </div>
-                </div>
-
-                <div class="multi" id="os-multi">
-                  <div class="multi-toggle" role="button" aria-expanded="false">OS 타입<span class="material-symbols-outlined">expand_more</span></div>
-                  <div class="multi-panel" role="listbox" aria-multiselectable="true">
-                    <input class="multi-search" type="text" placeholder="검색"/>
-                  </div>
-                </div>
-
-                <button type="button" class="btn-reset" id="filter-reset">초기화</button>
-                <div class="chips" id="state-chips" style="margin-left:auto"></div>
-              </div>
-
-              <table class="styled-table history-table" id="history-table" aria-live="polite">
-                <thead>
-                  <tr>
-                    <th data-key="customer"><span class="th-label">고객사/통신사</span><span class="sorter"></span></th>
-                    <th data-key="engine"><span class="th-label">AI 엔진 유형</span><span class="sorter"></span></th>
-                    <th data-key="version"><span class="th-label">버전 번호</span><span class="sorter"></span></th>
-                    <th data-key="os"><span class="th-label">OS 타입</span><span class="sorter"></span></th>
-                    <th data-key="title"><span class="th-label">제목</span><span class="sorter"></span></th>
-                    <th data-key="update"><span class="th-label">업데이트 내용</span><span class="sorter"></span></th>
-                    <th data-key="addr"><span class="th-label">AI 엔진 주소</span><span class="sorter"></span></th>
-                    <th data-key="date" aria-sort="descending"><span class="th-label">적용 일자</span><span class="sorter"></span></th>
-                    <th data-key="latest"><span class="th-label">최신 버전</span><span class="sorter"></span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="current-version">
-                    <td>Maxis</td>
-                    <td>STT/NR</td>
-                    <td>1.0.2</td>
-                    <td title="iOS">iOS</td>
-                    <td title="3월 CVT 입고 모델">3월 CVT 입고 모델</td>
-                    <td class="col-update" title="STT 추가 데이터 학습 버전">STT 추가 데이터 학습 버전</td>
-                    <td title="https://aimodel.aicall-lgu.com/zi..">https://aimodel.aicall-lgu.com/zi..</td>
-                    <td>2025-09-01</td>
-                    <td><span class="tag tag-active">CURRENT</span></td>
-                  </tr>
-                  <tr>
-                    <td>LG U+</td>
-                    <td>ITN</td>
-                    <td>1.0.3</td>
-                    <td title="iOS">iOS</td>
-                    <td title="경량 모델 배포">경량 모델 배포</td>
-                    <td class="col-update" title="한국어 정확도 향상">한국어 정확도 향상</td>
-                    <td title="https://aimodel.aicall-lgu.com/zi..">https://aimodel.aicall-lgu.com/zi..</td>
-                    <td>2025-09-15</td>
-                    <td>—</td>
-                  </tr>
-                  <tr>
-                    <td>StarHub</td>
-                    <td>VP</td>
-                    <td>1.0.35</td>
-                    <td title="Android">Android</td>
-                    <td title="잡음 제거 및 음성 감지 정확도 개선">잡음 제거 및 음성 감지 정확도 개선</td>
-                    <td class="col-update" title="싱가포르 만다린/타밀 베타 포함">싱가포르 만다린/타밀 베타 포함</td>
-                    <td title="https://aimodel.aicall-lgu.com/zi..">https://aimodel.aicall-lgu.com/zi..</td>
-                    <td>2025-08-16</td>
-                    <td>—</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div style="margin-top:10px; font-size:14px; color:#5b5b6a; text-align:left;">
-                * On-device AI 엔진의 자세한 설명은 ⓘ 버튼을 클릭하세요
-              </div>
-            </div>
-
-            <!-- Cloud AI모델 탭 -->
-            <div id="tab-cloud-model" class="tab-content">
-              <div class="card" style="padding:0;border:none;box-shadow:none;">
-                <div class="card-header" style="border:none;padding:0 0 10px 0;">Cloud AI모델</div>
-                <p class="alert-info">상세 GUI 구성 예정입니다.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- ========================= /AI 모델 정보 관리 ========================= -->
-
-        <!-- ========================= 운영/분석 리포트 (SLA) ========================= -->
-<div class="submenu-content" id="content-operation-report">
-  <div class="card">
-    <div class="card-header">
-      운영/분석 리포트
-      <span style="font-size:13px;font-weight:500;color:#6c757d;">(SLA 요약 · 월간 리포트 · 장애 리포트)</span>
-    </div>
-
-    <!-- 상단 탭 -->
-    <div class="tabs" id="reportTabs">
-      <button class="tab-btn active" data-target="tab-sla-summary">
-        <span class="material-symbols-outlined" style="font-size:18px;">rule</span> SLA 요약
-      </button>
-      <button class="tab-btn" data-target="tab-monthly-report">
-        <span class="material-symbols-outlined" style="font-size:18px;">calendar_month</span> 월간 리포트
-      </button>
-      <button class="tab-btn" data-target="tab-incident-report">
-        <span class="material-symbols-outlined" style="font-size:18px;">warning</span> 장애 리포트
-      </button>
-    </div>
-
-    <!-- ========== (1) SLA 요약 ========== -->
-    <div id="tab-sla-summary" class="tab-content active">
-      <div class="card" style="margin:0 0 14px 0">
-        <div style="font-weight:800;color:var(--brand-dark);margin-bottom:6px">ixi-o Service Level Agreement (SLA)</div>
-        <p class="alert-info" style="margin:8px 0 0 0">
-          <span class="material-symbols-outlined" style="margin-right:6px">info</span>
-          ixi-o는 모든 이슈 레벨에 대해 명확한 대응 목표와 보장된 품질을 제공합니다.
-        </p>
-      </div>
-
-      <h4 style="margin:12px 0 6px;color:var(--brand-dark);">1) 심각도 등급별 대응 목표</h4>
-      <table class="styled-table" id="sla-severity-table">
-        <thead>
-          <tr>
-                    <th><span class="th-label">Category</span><span class="sorter"></span></th>
-                    <th><span class="th-label">Definition / Examples</span><span class="sorter"></span></th>
-                    <th><span class="th-label">Initial Response</span><span class="sorter"></span></th>
-                    <th><span class="th-label">Root Cause Analysis (RCA)</span><span class="sorter"></span></th>
-                    <th><span class="th-label">Issue Resolution</span><span class="sorter"></span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-sev="L3">
-            <td><span class="tag tag-inactive">Critical (L3)</span></td>
-            <td>90%+ 사용자 영향의 대규모 장애, 보안 침해/데이터 손실 위험</td>
-            <td>Within 4 hours</td>
-            <td>Within 1 day</td>
-            <td>Within 5 days</td>
-          </tr>
-          <tr data-sev="L2">
-            <td><span class="tag" style="background:var(--warning);color:#fff;font-weight:800;">Major (L2)</span></td>
-            <td>핵심 기능 저하 또는 부분적 중단(특정 리전/계정), 품질 기준 미달</td>
-            <td>Within 3 days</td>
-            <td>Within 5 days</td>
-            <td>Within 10 days</td>
-          </tr>
-          <tr data-sev="L1">
-            <td><span class="tag tag-active">Minor (L1)</span></td>
-            <td>경미한 이슈/문의/설정 오류/비기능 결함</td>
-            <td>Within 5 days</td>
-            <td>Within 10 days</td>
-            <td>Next Release</td>
-          </tr>
-        </tbody>
-      </table>
-      <div style="font-size:12px;color:var(--muted);margin-top:6px">
-        * 모든 대응 시간은 OO시간 기준입니다. 상세 조항 및 에스컬레이션 절차는 최종 계약서에 포함됩니다.
-      </div>
-
-      <h4 style="margin:18px 0 6px;color:var(--brand-dark);">2) 서비스 품질 지표 및 목표</h4>
-      <table class="styled-table" id="sla-metrics-table">
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Quality Metric</th>
-            <th>Description</th>
-            <th>Target Level</th>
-            <th>Remarks</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>On-device AI → STT</td>
-            <td>CRR (Correct Recognition Rate)</td>
-            <td>전체 단어 중 올바르게 인식된 비율</td>
-            <td>≥ 85%</td>
-            <td>Malay, English</td>
-          </tr>
-          <tr>
-            <td>On-device AI → STT</td>
-            <td>WRR (Word Recognition Rate)</td>
-            <td>입력 음성의 단어 인식 비율</td>
-            <td>≥ 75%</td>
-            <td>Malay, English</td>
-          </tr>
-          <tr>
-            <td>On-device AI → Scam Detection</td>
-            <td>True Positive Rate (TPR)</td>
-            <td>실제 보이스피싱 탐지율</td>
-            <td>≥ 90%</td>
-            <td>–</td>
-          </tr>
-          <tr>
-            <td>On-device AI → Scam Detection</td>
-            <td>False Positive Rate (FPR)</td>
-            <td>정상 통화의 오탐 비율</td>
-            <td>≤ 8%</td>
-            <td>–</td>
-          </tr>
-          <tr>
-            <td>AI APIM</td>
-            <td>Server Availability</td>
-            <td>시스템 가용 시간 비율</td>
-            <td>≥ 99%</td>
-            <td>–</td>
-          </tr>
-          <tr>
-            <td>AI APIM</td>
-            <td>API Response Time</td>
-            <td>요청~응답 평균 시간</td>
-            <td>≤ 200 ms</td>
-            <td>–</td>
-          </tr>
-          <tr>
-            <td>AI APIM</td>
-            <td>API Success Rate</td>
-            <td>정상 처리된 요청 비율</td>
-            <td>≥ 99%</td>
-            <td>–</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h4 style="margin:18px 0 6px;color:var(--brand-dark);">3) 추가 안내</h4>
-      <ul style="margin:6px 0 0 18px;padding-left:0">
-        <li>모든 SLA 지표는 ixi-o 내부 모니터링 대시보드로 지속 감시됩니다.</li>
-        <li>L3 이상 크리티컬 인시던트는 실시간 알림과 함께 즉시 에스컬레이션됩니다.</li>
-        <li>분기별 파트너 리뷰에서 성과 추세를 평가하고 목표를 조정할 수 있습니다.</li>
-      </ul>
-    </div>
-
-    <!-- ========== (2) 월간 리포트 ========== -->
-    <div id="tab-monthly-report" class="tab-content">
-      <!-- 필터 바 -->
-      <div class="filter-bar" id="monthly-filter">
-        <label for="m-month">월</label>
-        <div class="select">
-          <select id="m-month">
-            <option>2025-10</option>
-            <option selected>2025-09</option>
-            <option>2025-08</option>
-          </select>
-        </div>
-
-        <label for="m-customer">고객사</label>
-        <div class="select">
-          <select id="m-customer">
-            <option value="__all__" selected>전체</option>
-            <option>LG U+</option>
-            <option>Maxis</option>
-            <option>StarHub</option>
-          </select>
-        </div>
-
-        <label for="m-region">리전</label>
-        <div class="select">
-          <select id="m-region">
-            <option value="__all__" selected>전체</option>
-            <option>KR</option>
-            <option>MY</option>
-            <option>SG</option>
-          </select>
-        </div>
-
-        <div class="chips" id="m-chips" style="margin-left:auto"></div>
-      </div>
-
-      <!-- KPI 카드 (미니 차트 포함) -->
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px">
-  <!-- SLA 준수율 (도넛) -->
-  <div class="card" style="margin:0;padding:16px">
-    <div style="font-size:12px;color:var(--text-2);font-weight:700;">SLA 준수율</div>
-    <div style="height:72px;margin-top:4px"><canvas id="chart-sla"></canvas></div>
-    <div style="font-size:20px;font-weight:900;margin-top:6px;text-align:center">
-      <span id="kpi-sla">86%</span>
-    </div>
-    <div class="chip" style="margin-top:8px">MoM <b>+2%p</b></div>
-  </div>
-
-  <!-- 가용성 (막대 + 목표선) -->
-  <div class="card" style="margin:0;padding:16px">
-    <div style="font-size:12px;color:var(--text-2);font-weight:700;">가용성(%)</div>
-    <div style="height:72px;margin-top:4px"><canvas id="chart-avail"></canvas></div>
-    <div style="font-size:20px;font-weight:900;margin-top:6px;text-align:center">
-      <span id="kpi-avail">99.92%</span>
-    </div>
-    <div class="chip" style="margin-top:8px">목표 ≥99%</div>
-  </div>
-
-  <!-- API 응답시간 (꺾은선: 일자별 p95) -->
-  <div class="card" style="margin:0;padding:16px">
-    <div style="font-size:12px;color:var(--text-2);font-weight:700;">API 응답시간(ms)</div>
-    <div style="height:72px;margin-top:4px"><canvas id="chart-rt"></canvas></div>
-    <div style="font-size:20px;font-weight:900;margin-top:6px;text-align:center">
-      <span id="kpi-rt">182</span> <span style="font-size:12px;color:var(--muted)">avg (p95 240)</span>
-    </div>
-    <div class="chip" style="margin-top:8px">목표 ≤200</div>
-  </div>
-
-  <!-- API 성공률 (도넛) -->
-  <div class="card" style="margin:0;padding:16px">
-    <div style="font-size:12px;color:var(--text-2);font-weight:700;">API 성공률(%)</div>
-    <div style="height:72px;margin-top:4px"><canvas id="chart-success"></canvas></div>
-    <div style="font-size:20px;font-weight:900;margin-top:6px;text-align:center">
-      <span id="kpi-sr">99.3%</span>
-    </div>
-    <div class="chip" style="margin-top:8px">목표 ≥99%</div>
-  </div>
+<!-- ============================================================
+HEADER
+📝 교체: BRAND(브랜드명). .accent 스팬은 마지막 글자에 포인트 색.
+============================================================ -->
+<header class="header">
+<div class="container nav">
+<a class="brand" href="#top" aria-label="소상공인 AI 전화 대신받기 home">소상공인 AI 전화 <span class="accent">대신받기</span></a>
+ 
+<nav class="nav-links" aria-label="Main navigation">
+<a href="#how" data-i18n="navHow"></a>
+<a href="#survey" data-i18n="navSurvey"></a>
+<a href="#usecases" data-i18n="navCases"></a>
+</nav>
+ 
+<div class="nav-actions">
+<div class="lang-toggle" role="group" aria-label="Language">
+<button type="button" data-lang="ko" aria-pressed="true">KR</button>
+<button type="button" data-lang="fr" aria-pressed="false">FR</button>
 </div>
-
-      <!-- KPI 테이블 -->
-      <h4 style="margin:18px 0 6px;color:var(--brand-dark);">월간 KPI 요약</h4>
-      <table class="styled-table" id="monthly-kpi-table">
-        <thead>
-          <tr>
-            <th>Metric</th>
-            <th>Target</th>
-            <th>Actual</th>
-            <th>Status</th>
-            <th>MoM Δ</th>
-            <th>Note</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Server Availability</td>
-            <td>≥99%</td>
-            <td>99.92%</td>
-            <td><span class="tag tag-active">OK</span></td>
-            <td>+0.12%p</td>
-            <td>—</td>
-          </tr>
-          <tr>
-            <td>API Response Time (avg)</td>
-            <td>≤200ms</td>
-            <td>182ms</td>
-            <td><span class="tag tag-active">OK</span></td>
-            <td>-9ms</td>
-            <td>p95=240ms</td>
-          </tr>
-          <tr>
-            <td>API Success Rate</td>
-            <td>≥99%</td>
-            <td>99.3%</td>
-            <td><span class="tag tag-active">OK</span></td>
-            <td>+0.1%p</td>
-            <td>—</td>
-          </tr>
-          <tr>
-            <td>STT CRR</td>
-            <td>≥85%</td>
-            <td>86.1%</td>
-            <td><span class="tag tag-active">OK</span></td>
-            <td>+0.4%p</td>
-            <td>MY 88.0 / EN 84.2</td>
-          </tr>
-          <tr>
-            <td>STT WRR</td>
-            <td>≥75%</td>
-            <td>74.6%</td>
-            <td><span class="tag tag-inactive">Fail</span></td>
-            <td>-0.6%p</td>
-            <td>영어 WRR 저하</td>
-          </tr>
-          <tr>
-            <td>Scam Detection TPR</td>
-            <td>≥90%</td>
-            <td>91.3%</td>
-            <td><span class="tag tag-active">OK</span></td>
-            <td>+0.7%p</td>
-            <td>—</td>
-          </tr>
-          <tr>
-            <td>Scam Detection FPR</td>
-            <td>≤8%</td>
-            <td>8.7%</td>
-            <td><span class="tag tag-inactive">Fail</span></td>
-            <td>+0.9%p</td>
-            <td>특정 리전 false alarm</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- 위반/경계 리스트 -->
-      <h4 style="margin:18px 0 6px;color:var(--brand-dark);">SLA 위반/경계 항목</h4>
-      <table class="styled-table" id="monthly-violation-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Metric</th>
-            <th>Target</th>
-            <th>Actual</th>
-            <th>Gap</th>
-            <th>Customer/Region</th>
-            <th>Owner</th>
-            <th>상태</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>2025-09-11</td>
-            <td>STT WRR</td>
-            <td>≥75%</td>
-            <td>72.9%</td>
-            <td>-2.1%p</td>
-            <td>EN / MY</td>
-            <td>ASR팀</td>
-            <td><span class="tag tag-inactive">Open</span></td>
-          </tr>
-          <tr>
-            <td>2025-09-19</td>
-            <td>Scam FPR</td>
-            <td>≤8%</td>
-            <td>9.5%</td>
-            <td>+1.5%p</td>
-            <td>SG</td>
-            <td>Fraud팀</td>
-            <td><span class="tag tag-inactive">Open</span></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- 릴리스 타임라인 자리 -->
-      <div class="card" style="margin-top:18px">
-        <div style="font-weight:800;color:var(--brand-dark);margin-bottom:8px">릴리스/설정변경 타임라인 & KPI 추세</div>
-        <canvas id="kpiTrend" height="70"></canvas>
-        <div style="font-size:12px;color:var(--muted);margin-top:8px">* Chart.js 미탑재 시 그래프는 표시되지 않습니다.</div>
-      </div>
-
-      <!-- 월간 요약 & 액션 -->
-      <div class="card" style="margin-top:12px">
-        <div style="font-weight:800;color:var(--brand-dark);margin-bottom:6px">월간 요약 & 후속 액션</div>
-        <ul style="margin:6px 0 0 18px;padding-left:0">
-          <li>가용성/응답시간/성공률은 목표 충족. STT WRR/Scam FPR은 개선 필요.</li>
-          <li>액션: (1) 영어 WRR 코퍼스 확장, (2) FPR 임계값 조정 및 오탐 샘플 점검, (3) 릴리스 전 A/B 사전 검증 강화.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- ========== (3) 장애 리포트 ========== -->
-    <div id="tab-incident-report" class="tab-content">
-      <!-- 상단 카드 -->
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
-        <div class="card" style="margin:0;padding:16px">
-          <div style="font-size:12px;color:var(--text-2);font-weight:700;">Incidents</div>
-          <div style="font-size:22px;font-weight:900;margin-top:6px">7</div>
-          <div class="chip" style="margin-top:8px">L3 1 / L2 2 / L1 4</div>
-        </div>
-        <div class="card" style="margin:0;padding:16px">
-          <div style="font-size:12px;color:var(--text-2);font-weight:700;">MTTD</div>
-          <div style="font-size:22px;font-weight:900;margin-top:6px">6m</div>
-          <div class="chip" style="margin-top:8px">탐지</div>
-        </div>
-        <div class="card" style="margin:0;padding:16px">
-          <div style="font-size:12px;color:var(--text-2);font-weight:700;">MTTA</div>
-          <div style="font-size:22px;font-weight:900;margin-top:6px">11m</div>
-          <div class="chip" style="margin-top:8px">인지</div>
-        </div>
-        <div class="card" style="margin:0;padding:16px">
-          <div style="font-size:12px;color:var(--text-2);font-weight:700;">MTTR</div>
-          <div style="font-size:22px;font-weight:900;margin-top:6px">48m</div>
-          <div class="chip" style="margin-top:8px">복구</div>
-        </div>
-        <div class="card" style="margin:0;padding:16px">
-          <div style="font-size:12px;color:var(--text-2);font-weight:700;">다운타임(분)</div>
-          <div style="font-size:22px;font-weight:900;margin-top:6px">32</div>
-          <div class="chip" style="margin-top:8px">Error Budget 74%</div>
-        </div>
-      </div>
-
-      <!-- 사건 목록 -->
-      <h4 style="margin:18px 0 6px;color:var(--brand-dark);">사건 목록</h4>
-      <table class="styled-table" id="incident-table">
-        <thead>
-          <tr>
-            <th>Incident ID</th>
-            <th>일시(UTC)</th>
-            <th>Sev</th>
-            <th>Region/Customer</th>
-            <th>Impact</th>
-            <th>Affected</th>
-            <th>Duration</th>
-            <th>Status</th>
-            <th>Owner</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><a href="#ir-20250915-01" class="incident-link">IR-20250915-01</a></td>
-            <td>2025-09-15 02:11</td>
-            <td><span class="tag tag-active">L3</span></td>
-            <td>KR / LG U+</td>
-            <td>가용성 96% (15m)</td>
-            <td>APIM(gateway)</td>
-            <td>00:18</td>
-            <td><span class="tag tag-active">Closed</span></td>
-            <td>OPS</td>
-          </tr>
-          <tr>
-            <td><a href="#ir-20250919-02" class="incident-link">IR-20250919-02</a></td>
-            <td>2025-09-19 09:35</td>
-            <td><span class="tag tag-inactive">L2</span></td>
-            <td>SG / StarHub</td>
-            <td>FPR 11% 피크</td>
-            <td>Scam(v1.4)</td>
-            <td>01:12</td>
-            <td><span class="tag tag-inactive">Open</span></td>
-            <td>Fraud</td>
-          </tr>
-          <tr>
-            <td><a href="#ir-20250911-03" class="incident-link">IR-20250911-03</a></td>
-            <td>2025-09-11 14:20</td>
-            <td><span class="tag tag-inactive">L2</span></td>
-            <td>MY / Maxis</td>
-            <td>WRR 72~74%</td>
-            <td>ASR(en)</td>
-            <td>00:36</td>
-            <td><span class="tag tag-active">Monitoring</span></td>
-            <td>ASR</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- 사건 상세 -->
-      <div class="card" id="ir-20250919-02" style="margin-top:18px">
-        <div style="font-weight:800;color:var(--brand-dark);margin-bottom:6px">IR-20250919-02 상세</div>
-        <div style="display:grid;grid-template-columns:160px 1fr;gap:8px 16px;font-size:14px">
-          <div>Timeline</div>
-          <div>T0 Detect(알람) → T+9m Ack → T+25m Mitigate → T+72m Resolve</div>
-          <div>Root Cause</div>
-          <div>임계값 튜닝 미흡 + 신규 룰 배포 시 사전검증 부족</div>
-          <div>영향</div>
-          <div>FPR 피크 11% (SG), 사용자 오탐 알림 증가</div>
-          <div>조치</div>
-          <div>임계 재조정, 오탐 샘플 재학습, 배포 전 A/B 게이팅</div>
-        </div>
-      </div>
-
-      <!-- 월간 분석 요약 -->
-      <div class="card" style="margin-top:12px">
-        <div style="font-weight:800;color:var(--brand-dark);margin-bottom:6px">월간 분석</div>
-        <ul style="margin:6px 0 0 18px;padding-left:0">
-          <li>원인 분류 Top: Config &gt; Capacity &gt; Code</li>
-          <li>영향 상위: APIM Gateway–KR, Scam Rule–SG</li>
-          <li>집중 시간대: 평일 09–11시</li>
-          <li>SLA 영향: 다운타임 32분 / Error Budget 74% 사용</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+<a class="btn btn-primary" href="#survey" data-i18n="navCta"></a>
 </div>
-<!-- ========================= /운영/분석 리포트 ========================= -->
-
+</div>
+</header>
+ 
+<main id="top">
+<!-- ============================================================
+01 HERO — 페이지의 얼굴. 기능 핵심 가치를 한 문장으로.
+📝 교체: heroTitle1(주 문장) / heroTitle2(보조 문장, 연회색) / heroDesc
+hero 영상은 assets/hero-*.mp4, 없으면 fallback 텍스트 노출
+risk-toast(우하단 알림 카드)는 기능의 "핵심 순간"을 보여주는 데모.
+기능에 맞지 않으면 통째로 삭제 가능.
+============================================================ -->
+<section class="hero">
+<div class="container hero-grid">
+<div class="hero-copy reveal">
+<div class="eyebrow" data-i18n="heroEyebrow"></div>
+ 
+<h1>
+<span data-i18n="heroTitle1"></span>
+<span class="soft" data-i18n="heroTitle2"></span>
+</h1>
+ 
+<p class="hero-sub" data-i18n="heroDesc"></p>
+ 
+<div class="hero-actions">
+<a class="btn btn-primary" href="#survey" data-i18n="heroCta"></a>
+<a class="btn btn-secondary" href="#how" data-i18n="heroSecondary"></a>
+<p class="hero-note" data-i18n="heroNote"></p>
+</div>
+ 
+<!-- 📝 교체: 핵심 흐름 3단 요약. b=아이콘/숫자, span=라벨 -->
+<div class="hero-zeros">
+<div><b>1</b><span data-i18n="zero1"></span></div>
+<div><b>1</b><span data-i18n="zero2"></span></div>
+<div><b>+</b><span data-i18n="zero3"></span></div>
+</div>
+</div>
+ 
+<div class="hero-side reveal">
+<div class="video-shell" aria-label="hero video">
+<div class="video-fallback" id="videoFallback" data-i18n="videoFallback"></div>
+<!-- 📝 교체: 영상 파일 경로. 없으면 이 <video> 삭제하고 포스터 이미지로 대체 가능 -->
+<video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/hero-soho-answering.webp"
+data-src-desktop="assets/hero-soho-answering-desktop.mp4"
+data-src-mobile="assets/hero-soho-answering-mobile.mp4"></video>
+ 
+<div class="video-veil"></div>
+ 
+<!-- 📝 교체 or 삭제: 기능의 핵심 순간을 보여주는 데모 알림 -->
+<div class="risk-toast">
+<div class="risk-icon">!</div>
+<div>
+<strong data-i18n="riskToastTitle"></strong>
+<p data-i18n="riskToastBody"></p>
+</div>
+<span class="risk-state"><i></i><span data-i18n="riskToastState"></span></span>
+</div>
+</div>
+</div>
+</div>
+</section>
+ 
+<!-- ============================================================
+02 PROBLEM — "왜 이게 필요한가". 페인포인트 2개.
+📝 교체: 카드 2장의 kicker/title/desc + 이미지 2장(assets/).
+이미지는 png/webp 권장, 인물/장면 컷.
+============================================================ -->
+<section class="section" id="problem">
+<div class="container">
+<div class="section-head">
+<div>
+<div class="eyebrow" data-i18n="problemEyebrow"></div>
+<h2 data-i18n="problemTitle"></h2>
+</div>
+<p data-i18n="problemDesc"></p>
+</div>
+ 
+<div class="problem-grid">
+<article class="problem-card reveal">
+<div class="problem-kicker">
+<span data-i18n="problem1Kicker"></span>
+<span data-i18n="problem1State"></span>
+</div>
+<div class="problem-visual">
+<!-- 📝 교체: 이미지 경로 + alt 텍스트 -->
+<img class="problem-photo" src="assets/problem-missed-call.png" alt="손님 응대 중 걸려온 고객 전화를 받지 못하는 소상공인" loading="lazy" decoding="async" />
+</div>
+<div>
+<h3 data-i18n="problem1Title"></h3>
+<p data-i18n="problem1Desc"></p>
+</div>
+</article>
+ 
+<article class="problem-card reveal">
+<div class="problem-kicker">
+<span data-i18n="problem2Kicker"></span>
+<span data-i18n="problem2State"></span>
+</div>
+<div class="problem-visual">
+<img class="problem-photo" src="assets/problem-repetitive-call.png" alt="작업 중 반복적인 고객 문의 전화를 직접 응대하는 소상공인" loading="lazy" decoding="async" />
+</div>
+<div>
+<h3 data-i18n="problem2Title"></h3>
+<p data-i18n="problem2Desc"></p>
+</div>
+</article>
+</div>
+</div>
+</section>
+ 
+<!-- ============================================================
+03 HOW — 작동 흐름 4단계. 순서가 있으므로 01~04 유지.
+📝 교체: 4개 step의 title/desc. 아이콘(how-icon 안 문자)은 자유.
+단계가 3개면 마지막 .how-step 삭제 + CSS의 repeat(4)→(3) 고려.
+============================================================ -->
+<section class="section section-soft" id="how">
+<div class="container">
+<div class="section-head">
+<div>
+<div class="eyebrow" data-i18n="howEyebrow"></div>
+<h2 data-i18n="howTitle"></h2>
+</div>
+<p data-i18n="howDesc"></p>
+</div>
+ 
+<div class="how-panel">
+<div class="how-grid">
+<article class="how-step reveal">
+<span class="how-num">01</span>
+<div class="how-icon">☎</div>
+<h3 data-i18n="how1Title"></h3>
+<p data-i18n="how1Desc"></p>
+</article>
+<article class="how-step reveal">
+<span class="how-num">02</span>
+<div class="how-icon">◎</div>
+<h3 data-i18n="how2Title"></h3>
+<p data-i18n="how2Desc"></p>
+</article>
+<article class="how-step reveal">
+<span class="how-num">03</span>
+<div class="how-icon">!</div>
+<h3 data-i18n="how3Title"></h3>
+<p data-i18n="how3Desc"></p>
+</article>
+<article class="how-step reveal">
+<span class="how-num">04</span>
+<div class="how-icon">+</div>
+<h3 data-i18n="how4Title"></h3>
+<p data-i18n="how4Desc"></p>
+</article>
+</div>
+</div>
+</div>
+</section>
+ 
+<!-- ============================================================
+04 SURVEY — 스모크 테스트 핵심. ⚠️ 여기가 기능마다 가장 많이 다름.
+─────────────────────────────────────────────────────────
+이 섹션의 문항/옵션 HTML은 "빈 뼈대"입니다.
+실제 문항은 아래 <script>의 [SURVEY CONFIG] 블록에서 정의합니다.
+→ 문항을 추가/삭제/수정하려면 HTML이 아니라 SURVEY CONFIG를 고치세요.
+(JS가 config를 읽어 이 자리에 문항을 그려 넣습니다.)
+============================================================ -->
+<section class="section survey" id="survey">
+<div class="container survey-shell">
+<div class="survey-intro reveal">
+<div class="eyebrow" data-i18n="surveyEyebrow"></div>
+<h2 data-i18n="surveyTitle"></h2>
+<p data-i18n="surveyDesc"></p>
+<div class="survey-meta">
+<span class="meta-chip" data-i18n="surveyMeta1"></span>
+<span class="meta-chip" data-i18n="surveyMeta2"></span>
+<span class="meta-chip" data-i18n="surveyMeta3"></span>
+</div>
+</div>
+ 
+<div class="survey-card reveal">
+<form id="surveyForm" novalidate>
+<!-- 봇 차단용 허니팟. 건드리지 마세요. -->
+<label class="hp" aria-hidden="true">
+Website
+<input type="text" id="website" name="website" autocomplete="off" tabindex="-1" />
+</label>
+ 
+<div class="survey-progress">
+<span id="progressText">1 / 1</span>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+</div>
+ 
+<!-- 문항이 JS로 렌더되는 자리. HTML을 직접 채우지 마세요. -->
+<div id="questionViewport">
+<div id="questionWrap"></div>
+</div>
+ 
+<div class="survey-actions" id="surveyActions">
+<button type="button" class="btn btn-secondary" id="prevBtn" disabled data-i18n="prev"></button>
+<button type="button" class="btn btn-primary" id="nextBtn" data-i18n="next"></button>
+</div>
+ 
+<p class="survey-msg" id="surveyMsg" role="alert"></p>
+</form>
+ 
+<div class="survey-success" id="surveySuccess">
+<h3 data-i18n="successTitle"></h3>
+<p id="successBody" data-i18n="successBody"></p>
+<div class="survey-summary" id="surveySummary"></div>
+<div style="margin-top:20px">
+<button type="button" class="btn btn-secondary" id="resetSurvey" data-i18n="reset"></button>
+</div>
+</div>
+</div>
+</div>
+</section>
+ 
+<!-- ============================================================
+05 USE CASES — 사용 장면 3개. 카드마다 간단한 flow(A → B).
+📝 교체: 3개 카드의 pill/node1/node2/title/desc.
+장면이 2개면 카드 하나 삭제 + CSS repeat(3)→(2) 고려.
+============================================================ -->
+<section class="section" id="usecases">
+<div class="container">
+<div class="section-head">
+<div>
+<div class="eyebrow" data-i18n="casesEyebrow"></div>
+<h2 data-i18n="casesTitle"></h2>
+</div>
+<p data-i18n="casesDesc"></p>
+</div>
+ 
+<div class="usecase-grid">
+<article class="usecase-card reveal">
+<div class="usecase-top">
+<span>01</span>
+<span class="status-pill"><i></i><span data-i18n="case1Pill"></span></span>
+</div>
+<div class="usecase-visual">
+<div class="case-flow">
+<div class="case-node" data-i18n="case1Node1"></div>
+<div class="case-arrow">→</div>
+<div class="case-node" data-i18n="case1Node2"></div>
+</div>
+</div>
+<h3 data-i18n="case1Title"></h3>
+<p data-i18n="case1Desc"></p>
+</article>
+ 
+<article class="usecase-card reveal">
+<div class="usecase-top">
+<span>02</span>
+<span class="status-pill"><i></i><span data-i18n="case2Pill"></span></span>
+</div>
+<div class="usecase-visual">
+<div class="case-flow">
+<div class="case-node" data-i18n="case2Node1"></div>
+<div class="case-arrow">→</div>
+<div class="case-node" data-i18n="case2Node2"></div>
+</div>
+</div>
+<h3 data-i18n="case2Title"></h3>
+<p data-i18n="case2Desc"></p>
+</article>
+ 
+<article class="usecase-card reveal">
+<div class="usecase-top">
+<span>03</span>
+<span class="status-pill"><i></i><span data-i18n="case3Pill"></span></span>
+</div>
+<div class="usecase-visual">
+<div class="case-flow">
+<div class="case-node" data-i18n="case3Node1"></div>
+<div class="case-arrow">→</div>
+<div class="case-node" data-i18n="case3Node2"></div>
+</div>
+</div>
+<h3 data-i18n="case3Title"></h3>
+<p data-i18n="case3Desc"></p>
+</article>
+</div>
+</div>
+</section>
+  
+<!-- ============================================================
+06 TRUST — 신뢰/원칙. 개인정보·개입 기준 등 안심 포인트 3개.
+📝 교체: trust1~3의 title/desc. (규제 민감 기능일수록 중요)
+============================================================ -->
+<section class="section section-soft" id="trust">
+<div class="container trust-grid">
+<div class="trust-copy reveal">
+<div class="eyebrow" data-i18n="trustEyebrow"></div>
+<h2 data-i18n="trustTitle"></h2>
+<p data-i18n="trustDesc"></p>
+</div>
+ 
+<div class="trust-list">
+<article class="trust-item reveal">
+<span class="trust-index">01</span>
+<div>
+<h3 data-i18n="trust1Title"></h3>
+<p data-i18n="trust1Desc"></p>
+</div>
+</article>
+<article class="trust-item reveal">
+<span class="trust-index">02</span>
+<div>
+<h3 data-i18n="trust2Title"></h3>
+<p data-i18n="trust2Desc"></p>
+</div>
+</article>
+<article class="trust-item reveal">
+<span class="trust-index">03</span>
+<div>
+<h3 data-i18n="trust3Title"></h3>
+<p data-i18n="trust3Desc"></p>
+</div>
+</article>
+</div>
+</div>
+</section>
+ 
+<!-- ============================================================
+07 FAQ — 자주 묻는 질문 4개. 첫 항목은 기본 열림(open).
+📝 교체: faq1~4의 Q/A.
+============================================================ -->
+<section class="section" id="faq">
+<div class="container">
+<div class="faq-head">
+<div class="eyebrow">FAQ</div>
+<h2 data-i18n="faqTitle"></h2>
+</div>
+ 
+<div class="faq-grid" style="margin-top:28px">
+<div class="faq-item open">
+<button class="faq-question" type="button"><span data-i18n="faq1Q"></span><b>+</b></button>
+<div class="faq-answer" data-i18n="faq1A"></div>
+</div>
+<div class="faq-item">
+<button class="faq-question" type="button"><span data-i18n="faq2Q"></span><b>+</b></button>
+<div class="faq-answer" data-i18n="faq2A"></div>
+</div>
+<div class="faq-item">
+<button class="faq-question" type="button"><span data-i18n="faq3Q"></span><b>+</b></button>
+<div class="faq-answer" data-i18n="faq3A"></div>
+</div>
+<div class="faq-item">
+<button class="faq-question" type="button"><span data-i18n="faq4Q"></span><b>+</b></button>
+<div class="faq-answer" data-i18n="faq4A"></div>
+</div>
+</div>
+</div>
+</section>
+ 
+<!-- ============================================================
+08 FINAL CTA — 마지막 설문 유도.
+📝 교체: BRAND, finalTitle/finalDesc.
+============================================================ -->
+<section class="final-cta" id="final">
+<div class="container">
+<div class="final-box">
+<div class="reveal">
+<div class="eyebrow">소상공인 AI 전화 대신받기</div>
+<h2 data-i18n="finalTitle"></h2>
+</div>
+<div class="final-side reveal">
+<p data-i18n="finalDesc"></p>
+<a class="btn btn-primary" href="#survey" data-i18n="finalCta"></a>
+</div>
+</div>
+</div>
+</section>
+</main>
+ 
+<!-- 📝 교체: 연도/브랜드 -->
+<footer class="footer">
+<div class="container footer-inner">
+<span>© 2026 소상공인 AI 전화 대신받기. Concept prototype.</span>
+<span data-i18n="footerRight"></span>
+</div>
+</footer>
+ 
+<div class="mobile-sticky" id="mobileSticky" aria-hidden="true">
+<small data-i18n="stickyText"></small>
+<a class="btn btn-primary" href="#survey" data-i18n="stickyCta"></a>
+</div>
+ 
 <script>
-(function(){
-  // 탭 전환
-  document.querySelectorAll('#content-operation-report .tab-btn').forEach(btn=>{
-    btn.addEventListener('click',function(){
-      const card = this.closest('.card');
-      card.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-      card.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
-      this.classList.add('active');
-      document.getElementById(this.dataset.target).classList.add('active');
-    });
-  });
-
-  // 월간 필터 칩
-  function renderMonthlyChips(){
-    const month = document.getElementById('m-month')?.value;
-    const cust  = document.getElementById('m-customer')?.value;
-    const region= document.getElementById('m-region')?.value;
-    const chips = [];
-    if(month) chips.push(`월=${month}`);
-    if(cust && cust!=='__all__') chips.push(`고객사=${cust}`);
-    if(region && region!=='__all__') chips.push(`리전=${region}`);
-    const box = document.getElementById('m-chips');
-    if(box) box.innerHTML = chips.map(t=>`<span class="chip">${t}</span>`).join('');
-  }
-  ['m-month','m-customer','m-region'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el) el.addEventListener('change', renderMonthlyChips);
-  });
-  renderMonthlyChips();
-
-  // Chart.js 데모 추세
-  if(window.Chart && document.getElementById('kpiTrend')){
-    const ctx=document.getElementById('kpiTrend').getContext('2d');
-    const labels = Array.from({length:30},(_,i)=>`D${i+1}`);
-    new Chart(ctx,{
-      type:'line',
-      data:{
-        labels,
-        datasets:[
-          {label:'Availability %', data:labels.map(()=>99.5+Math.random()*0.6), yAxisID:'y', tension:.3},
-          {label:'Success Rate %', data:labels.map(()=>99+Math.random()*0.7), yAxisID:'y', tension:.3},
-          {label:'p95(ms)', data:labels.map(()=>220+Math.random()*40), yAxisID:'y1', tension:.3}
-        ]
-      },
-      options:{
-        responsive:true,
-        interaction:{mode:'index', intersect:false},
-        plugins:{legend:{position:'bottom'}},
-        scales:{
-          y:{type:'linear', position:'left', suggestedMin:98.5, suggestedMax:100},
-          y1:{type:'linear', position:'right', suggestedMin:180, suggestedMax:300, grid:{drawOnChartArea:false}}
-        }
-      }
-    });
-  }
+(() => {
+'use strict';
+ 
+/* ============================================================================
+[1] I18N 딕셔너리 — 화면 문구 전체
+─────────────────────────────────────────────────────────────────────────
+📝 교체: 아래 빈 문자열("")을 채우세요.
+- ko 를 먼저 다 채운 뒤 fr 에 같은 키로 번역.
+- fr 키가 없으면 자동으로 ko 로 대체됩니다(조용히 한글 노출 주의).
+- "키 이름"(navHow, heroTitle1 ...)은 절대 바꾸지 마세요. HTML과 연결됨.
+============================================================================ */
+const I18N = {
+"ko": {
+"metaTitle": "소상공인 AI 전화 대신받기 — 바빠도 고객 전화를 놓치지 않게",
+"metaDescription": "바빠서 전화를 못 받아도, AI가 대신 응대하고 중요한 고객 연락은 놓치지 않게 해드려요.",
+"navHow": "이용 방법",
+"navSurvey": "의견 남기기",
+"navCases": "사용 장면",
+"navCta": "의견 남기기",
+"heroEyebrow": "소상공인 AI 전화 응대",
+"heroTitle1": "전화를 못 받아도,",
+"heroTitle2": "AI가 대신 받아드립니다.",
+"heroDesc": "손님 응대나 작업 중에도 AI가 가게 전화를 대신 받고, 안내할 수 있는 문의는 바로 응대해요. 직접 확인이 필요한 연락은 용건을 받아 전달합니다.",
+"heroCta": "내 의견 남기기",
+"heroSecondary": "어떻게 이용하나요?",
+"heroNote": "현재 출시 전 서비스 컨셉에 대한 의견을 받고 있습니다.",
+"zero1": "원하는 상황에서 대신받기",
+"zero2": "등록한 가게 정보로 응대",
+"zero3": "필요한 연락만 확인",
+"videoFallback": "AI 전화 대신받기 이용 장면",
+"riskToastTitle": "새 고객의 문의를 대신 받았어요",
+"riskToastBody": "고객의 용건을 확인했습니다. 필요한 경우 직접 연락해 주세요.",
+"riskToastState": "응대 완료",
+"problemEyebrow": "WHY IT MATTERS",
+"problemTitle": "바쁠수록, 전화는 더 놓치기 쉽습니다.",
+"problemDesc": "고객을 직접 응대하거나 작업에 집중해야 하는 순간에도 가게 전화는 계속 걸려옵니다.",
+"problem1Kicker": "매출 기회",
+"problem1State": "부재중",
+"problem1Title": "받지 못한 전화가 놓친 고객이 될 수 있어요.",
+"problem1Desc": "예약·주문·상담을 원하는 신규 고객의 전화를 받지 못하면 다시 연락할 기회를 놓칠 수 있습니다.",
+"problem2Kicker": "반복 문의",
+"problem2State": "업무 중단",
+"problem2Title": "기본 문의까지 직접 받다 보면 중요한 전화가 묻힙니다.",
+"problem2Desc": "영업시간이나 위치 같은 반복 문의로 업무 흐름이 끊기고, 꼭 확인해야 할 고객·거래처 연락을 구분하기도 어렵습니다.",
+"howEyebrow": "HOW IT WORKS",
+"howTitle": "사장님이 정한 방식대로 AI가 대신 받습니다.",
+"howDesc": "언제 대신 받을지와 어떤 내용을 안내할지만 미리 설정해두면 됩니다.",
+"how1Title": "대신 받을 조건 설정",
+"how1Desc": "업무 중, 부재중, 특정 시간대 등 AI가 대신 받을 상황을 설정합니다.",
+"how2Title": "가게 정보 등록",
+"how2Desc": "영업시간, 위치, 서비스·가격 등 고객에게 안내할 정보를 등록합니다.",
+"how3Title": "AI가 전화 대신 응대",
+"how3Desc": "고객의 용건을 확인하고, 등록된 정보로 답할 수 있는 문의는 바로 응대합니다.",
+"how4Title": "통화 결과 확인",
+"how4Desc": "고객의 용건과 AI의 응대 내용을 확인하고 필요한 연락만 직접 처리합니다.",
+"surveyEyebrow": "QUICK SURVEY",
+"surveyTitle": "어떤 전화 응대가 가장 필요하신가요?",
+"surveyDesc": "소상공인에게 실제로 필요한 AI 전화 대신받기 서비스를 만들기 위한 간단한 의견 조사입니다.",
+"surveyMeta1": "2개 문항",
+"surveyMeta2": "단일 선택",
+"surveyMeta3": "출시 전 의견 조사",
+"prev": "이전",
+"next": "다음",
+"submit": "응답 보내기",
+"sending": "저장 중…",
+"needAnswer": "답변을 하나 선택해주세요.",
+"saveError": "응답을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.",
+"successTitle": "응답이 저장되었습니다.",
+"successBody": "소중한 의견 감사합니다. 서비스 검토에 참고하겠습니다.",
+"localSuccessTitle": "미리보기 응답을 확인했습니다.",
+"localSuccessBody": "현재는 로컬 미리보기라 서버에는 저장되지 않았습니다.",
+"reset": "다시 응답하기",
+"casesEyebrow": "USE CASES",
+"casesTitle": "바로 전화를 받기 어려운 순간에 사용하세요.",
+"casesDesc": "손님 응대부터 작업·운전 중까지, 전화 때문에 하던 일을 멈추지 않아도 됩니다.",
+"case1Pill": "신규 고객 문의",
+"case1Node1": "신규 고객 전화",
+"case1Node2": "AI가 문의 확인",
+"case1Title": "손님을 응대하는 동안 온 신규 고객 전화",
+"case1Desc": "직접 전화를 받기 어려울 때 AI가 대신 받아 예약이나 문의 내용을 확인합니다.",
+"case2Pill": "기본 정보 문의",
+"case2Node1": "영업시간·위치 문의",
+"case2Node2": "AI가 바로 안내",
+"case2Title": "운전·시술·작업 중 걸려온 기본 문의",
+"case2Desc": "영업시간이나 위치처럼 미리 등록해둔 정보로 답할 수 있는 질문은 AI가 바로 안내합니다.",
+"case3Pill": "중요 연락 확인",
+"case3Node1": "고객·거래처 전화",
+"case3Node2": "용건 확인 후 전달",
+"case3Title": "받지 못한 중요한 고객·거래처 연락",
+"case3Desc": "AI가 먼저 용건을 받아두면 통화 결과를 확인한 뒤 직접 연락이 필요한 건만 처리할 수 있습니다.",
+"trustEyebrow": "AI WITH YOUR RULES",
+"trustTitle": "AI가 마음대로 답하지 않도록.",
+"trustDesc": "사장님이 등록한 정보와 정한 기준을 중심으로 응대하는 방식입니다.",
+"trust1Title": "등록한 가게 정보를 기반으로 안내",
+"trust1Desc": "영업시간, 위치, 서비스·가격 등 사장님이 미리 등록한 정보를 기준으로 고객에게 안내합니다.",
+"trust2Title": "모르는 내용은 임의로 답하지 않기",
+"trust2Desc": "직접 답하기 어려운 문의는 임의로 답변하지 않고 고객의 용건을 받아 사장님에게 전달합니다.",
+"trust3Title": "통화 내용과 후속 연락 필요 여부 확인",
+"trust3Desc": "누가 어떤 이유로 전화했는지와 AI가 어떻게 응대했는지 확인하고, 필요한 연락을 이어서 처리할 수 있습니다.",
+"faqTitle": "궁금한 점을 확인해보세요.",
+"faq1Q": "어떤 상황에서 AI가 전화를 대신 받나요?",
+"faq1A": "업무 중, 부재중, 특정 시간대 등 사장님이 원하는 상황을 설정해 AI가 대신 받도록 할 수 있습니다.",
+"faq2Q": "AI는 어떤 질문까지 답할 수 있나요?",
+"faq2A": "사장님이 등록한 영업시간, 위치, 서비스·가격 등의 정보를 바탕으로 답변 가능한 문의를 응대합니다.",
+"faq3Q": "AI가 답하기 어려운 질문이 들어오면 어떻게 하나요?",
+"faq3A": "임의로 답하지 않고 고객의 용건을 받아두어 사장님이 확인할 수 있도록 전달합니다.",
+"faq4Q": "AI가 받은 전화는 나중에 확인할 수 있나요?",
+"faq4A": "고객의 주요 용건과 AI가 응대한 내용을 확인하고, 직접 후속 연락이 필요한지 파악할 수 있습니다.",
+"finalTitle": "바쁠 때 대신 받아줄 AI, 필요하신가요?",
+"finalDesc": "어떤 업종에서 어떤 전화 응대가 가장 필요한지 알려주세요. 보내주신 의견은 서비스 검토에 참고합니다.",
+"finalCta": "내 의견 남기기",
+"footerRight": "출시 전 컨셉 검증용 페이지",
+"stickyText": "AI 전화 대신받기, 어떻게 생각하세요?",
+"stickyCta": "의견 남기기"
+},
+"fr": {
+"metaTitle": "Assistant téléphonique IA pour petits professionnels — Ne manquez plus les appels importants",
+"metaDescription": "Même lorsque vous ne pouvez pas répondre, l’IA prend les appels à votre place et vous aide à ne pas manquer les contacts clients importants.",
+"navHow": "Fonctionnement",
+"navSurvey": "Donner mon avis",
+"navCases": "Cas d’usage",
+"navCta": "Donner mon avis",
+"heroEyebrow": "Réponse téléphonique IA pour professionnels",
+"heroTitle1": "Vous ne pouvez pas répondre ?",
+"heroTitle2": "L’IA répond à votre place.",
+"heroDesc": "Pendant que vous êtes avec un client ou concentré sur votre travail, l’IA répond aux appels de votre établissement. Elle traite les demandes auxquelles elle peut répondre et vous transmet celles qui nécessitent votre intervention.",
+"heroCta": "Donner mon avis",
+"heroSecondary": "Comment ça marche ?",
+"heroNote": "Nous recueillons actuellement des avis sur ce concept de service avant son lancement.",
+"zero1": "Répond selon vos conditions",
+"zero2": "Utilise les informations enregistrées",
+"zero3": "Identifiez les appels à traiter",
+"videoFallback": "Démonstration de la réponse téléphonique IA",
+"riskToastTitle": "Une demande client a été prise en charge",
+"riskToastBody": "L’IA a identifié le motif de l’appel. Contactez le client si nécessaire.",
+"riskToastState": "Appel traité",
+"problemEyebrow": "WHY IT MATTERS",
+"problemTitle": "Plus vous êtes occupé, plus il est facile de manquer un appel.",
+"problemDesc": "Même lorsque vous devez vous concentrer sur un client ou sur votre travail, les appels continuent d’arriver.",
+"problem1Kicker": "Opportunité commerciale",
+"problem1State": "Appel manqué",
+"problem1Title": "Un appel manqué peut devenir un client perdu.",
+"problem1Desc": "Si vous ne pouvez pas répondre à un nouveau client qui souhaite réserver, commander ou demander un renseignement, vous pouvez manquer l’occasion de reprendre contact.",
+"problem2Kicker": "Demandes répétitives",
+"problem2State": "Travail interrompu",
+"problem2Title": "Les questions simples peuvent masquer les appels vraiment importants.",
+"problem2Desc": "Répondre sans cesse aux questions sur les horaires ou l’adresse interrompt votre travail et complique l’identification des appels clients ou partenaires à traiter en priorité.",
+"howEyebrow": "HOW IT WORKS",
+"howTitle": "L’IA répond selon les règles que vous définissez.",
+"howDesc": "Il vous suffit de choisir quand l’IA doit répondre et quelles informations elle peut communiquer.",
+"how1Title": "Définissez quand l’IA répond",
+"how1Desc": "Choisissez les situations : pendant votre activité, lorsque vous êtes indisponible ou sur certains créneaux horaires.",
+"how2Title": "Enregistrez les informations de votre établissement",
+"how2Desc": "Ajoutez vos horaires, votre adresse, vos services, vos tarifs et les autres informations à communiquer aux clients.",
+"how3Title": "L’IA répond à l’appel",
+"how3Desc": "Elle identifie le motif de l’appel et répond directement lorsque les informations enregistrées le permettent.",
+"how4Title": "Consultez le résultat",
+"how4Desc": "Retrouvez le motif de l’appel et la réponse de l’IA, puis rappelez uniquement lorsque cela est nécessaire.",
+"surveyEyebrow": "QUICK SURVEY",
+"surveyTitle": "Quel type de réponse téléphonique vous serait le plus utile ?",
+"surveyDesc": "Ce court questionnaire nous aide à comprendre les besoins réels des petits professionnels concernant un service de réponse téléphonique par IA.",
+"surveyMeta1": "2 questions",
+"surveyMeta2": "Choix unique",
+"surveyMeta3": "Étude avant lancement",
+"prev": "Précédent",
+"next": "Suivant",
+"submit": "Envoyer mes réponses",
+"sending": "Enregistrement…",
+"needAnswer": "Veuillez sélectionner une réponse.",
+"saveError": "Impossible d’enregistrer votre réponse. Veuillez réessayer.",
+"successTitle": "Votre réponse a bien été enregistrée.",
+"successBody": "Merci pour votre avis. Il sera pris en compte dans l’étude du service.",
+"localSuccessTitle": "Réponse validée en aperçu.",
+"localSuccessBody": "Vous êtes en aperçu local : la réponse n’a pas été enregistrée.",
+"reset": "Répondre à nouveau",
+"casesEyebrow": "USE CASES",
+"casesTitle": "Pour tous les moments où vous ne pouvez pas décrocher.",
+"casesDesc": "Avec un client, en déplacement ou en plein travail, vous pouvez continuer votre activité sans vous interrompre pour chaque appel.",
+"case1Pill": "Nouveau client",
+"case1Node1": "Appel d’un nouveau client",
+"case1Node2": "L’IA recueille la demande",
+"case1Title": "Un nouveau client appelle pendant que vous êtes occupé",
+"case1Desc": "Lorsque vous ne pouvez pas répondre, l’IA prend l’appel et recueille les informations concernant une réservation ou une demande.",
+"case2Pill": "Informations pratiques",
+"case2Node1": "Horaires ou adresse",
+"case2Node2": "Réponse immédiate de l’IA",
+"case2Title": "Une question simple pendant un déplacement ou une prestation",
+"case2Desc": "Pour les questions auxquelles les informations enregistrées permettent de répondre, comme les horaires ou l’adresse, l’IA fournit directement la réponse.",
+"case3Pill": "Appel important",
+"case3Node1": "Client ou partenaire",
+"case3Node2": "Motif recueilli et transmis",
+"case3Title": "Un client ou un partenaire important appelle en votre absence",
+"case3Desc": "L’IA recueille le motif de l’appel afin que vous puissiez ensuite identifier les contacts qui nécessitent réellement un rappel.",
+"trustEyebrow": "AI WITH YOUR RULES",
+"trustTitle": "L’IA ne répond pas au hasard.",
+"trustDesc": "Elle s’appuie sur les informations enregistrées et sur les règles définies par le professionnel.",
+"trust1Title": "Des réponses basées sur vos informations",
+"trust1Desc": "L’IA utilise les informations que vous avez enregistrées, comme les horaires, l’adresse, les services ou les tarifs.",
+"trust2Title": "Pas de réponse improvisée lorsqu’une vérification est nécessaire",
+"trust2Desc": "Si une demande ne peut pas être traitée directement, l’IA recueille son motif au lieu d’inventer une réponse et vous le transmet.",
+"trust3Title": "Identifiez le motif de l’appel et les actions à suivre",
+"trust3Desc": "Consultez qui a appelé, pourquoi, comment l’IA a répondu et si un suivi de votre part est nécessaire.",
+"faqTitle": "Vos questions, nos réponses.",
+"faq1Q": "Dans quelles situations l’IA peut-elle répondre à ma place ?",
+"faq1A": "Vous pouvez définir les situations dans lesquelles l’IA doit répondre, par exemple lorsque vous êtes occupé, indisponible ou pendant certains créneaux horaires.",
+"faq2Q": "À quelles questions l’IA peut-elle répondre ?",
+"faq2A": "Elle peut répondre aux demandes couvertes par les informations que vous avez enregistrées, comme les horaires, l’adresse, les services ou les tarifs.",
+"faq3Q": "Que se passe-t-il si l’IA ne peut pas répondre à une question ?",
+"faq3A": "Elle n’improvise pas de réponse : elle recueille le motif de l’appel afin que vous puissiez le consulter et intervenir si nécessaire.",
+"faq4Q": "Puis-je consulter les appels pris en charge par l’IA ?",
+"faq4A": "Vous pouvez consulter le motif principal de l’appel et la réponse apportée par l’IA afin d’identifier les contacts qui nécessitent un suivi.",
+"finalTitle": "Une IA pour répondre quand vous êtes occupé : utile pour vous ?",
+"finalDesc": "Dites-nous dans quel secteur vous travaillez et quel type de réponse téléphonique vous serait le plus utile. Votre avis servira à étudier ce service.",
+"finalCta": "Donner mon avis",
+"footerRight": "Page de validation d’un concept avant lancement",
+"stickyText": "Que pensez-vous de la réponse téléphonique par IA ?",
+"stickyCta": "Donner mon avis"
+}
+};
+  
+/* ============================================================================
+[2] SURVEY CONFIG — ⚠️ 기능마다 반드시 새로 정의하는 부분
+─────────────────────────────────────────────────────────────────────────
+스모크 테스트 문항을 여기서 정의합니다. HTML은 건드리지 않습니다.
+ 
+▣ 문항(question) 한 개의 구조
+{
+id:      'target',          // 고유 키(영문). 응답 데이터 필드명이 됨.
+layout:  'grid'|'stack',    // grid=2열, stack=1열(옵션 글이 길 때)
+title:   { ko:'', fr:'' },  // 질문
+help:    { ko:'', fr:'' },  // 보조 설명(선택)
+options: [
+{ value:'kid', label:{ ko:'아이', fr:'Enfant' } },
+...
+]
+}
+ 
+▣ 규칙
+- 문항 수는 자유(2~6 권장). 배열에 넣은 순서대로 진행됩니다.
+- 진행바/‘n/n’ 표시는 문항 수에 맞춰 자동 계산됩니다.
+- 마지막 문항의 '다음' 버튼은 자동으로 '응답 보내기'로 바뀝니다.
+- value 는 영문/숫자로. 응답 저장·분석 시 그대로 쓰입니다.
+ 
+▣ (선택) 분기 문항이 필요하면 담당자에게 요청하세요.
+원본 CALL X처럼 "대상 선택 → 연령대 하위질문" 같은 분기는
+config만으로는 표현하지 않았습니다(복잡도↑). 필요 시 로직 추가.
+ 
+아래는 형식을 보여주기 위한 예시입니다. 전부 지우고 새로 채우세요.
+============================================================================ */
+const SURVEY = [
+{
+id:'business_type',
+layout:'grid',
+title:{
+ko:'현재 어떤 업종을 운영하고 계신가요?',
+fr:'Dans quel secteur exercez-vous actuellement ?'
+},
+help:{
+ko:'가장 가까운 업종을 하나 선택해주세요.',
+fr:'Choisissez la catégorie qui correspond le mieux à votre activité.'
+},
+options:[
+{ value:'real_estate', label:{ ko:'부동산·중개업', fr:'Immobilier et courtage' } },
+{ value:'food_beverage', label:{ ko:'음식점·카페', fr:'Restaurant et café' } },
+{ value:'beauty', label:{ ko:'미용실·네일·뷰티', fr:'Coiffure, onglerie et beauté' } },
+{ value:'healthcare', label:{ ko:'병원·의원·약국', fr:'Cabinet médical, clinique ou pharmacie' } },
+{ value:'education', label:{ ko:'학원·교육·레슨', fr:'Formation, cours et leçons' } },
+{ value:'home_service', label:{ ko:'수리·설치·청소 등 방문 서비스', fr:'Dépannage, installation et services à domicile' } },
+{ value:'retail', label:{ ko:'쇼핑몰·소매·판매업', fr:'Commerce, vente au détail et e-commerce' } },
+{ value:'professional_service', label:{ ko:'전문 서비스업 (컨설팅, 세무·법무 등)', fr:'Services professionnels (conseil, comptabilité, juridique, etc.)' } },
+{ value:'other', label:{ ko:'기타', fr:'Autre' } }
+]
+},
+{
+id:'preferred_call_type',
+layout:'stack',
+title:{
+ko:'AI가 어떤 전화를 대신 받아주면 가장 유용할 것 같나요?',
+fr:'Quel type d’appel serait le plus utile à faire prendre en charge par l’IA ?'
+},
+help:{
+ko:'가장 유용할 것 같은 전화 유형을 하나 선택해주세요.',
+fr:'Choisissez le type d’appel qui vous semblerait le plus utile.'
+},
+options:[
+{ value:'reservation_schedule', label:{ ko:'예약·일정 관련 — 예약 가능 시간, 일정 변경 등의 전화', fr:'Réservations et planning — disponibilités, changements de rendez-vous, etc.' } },
+{ value:'basic_info', label:{ ko:'기본 정보 문의 — 영업시간, 위치, 주차 여부 등의 전화', fr:'Informations pratiques — horaires, adresse, stationnement, etc.' } },
+{ value:'product_service', label:{ ko:'상품·서비스 문의 — 제공 서비스, 가격, 재고 등의 전화', fr:'Produits et services — prestations, tarifs, disponibilité des produits, etc.' } },
+{ value:'customer_request', label:{ ko:'상담·요청사항 접수 — 신규 상담, 예약 변경, 추가 요청 등의 전화', fr:'Consultations et demandes clients — premier contact, modification, demande complémentaire, etc.' } },
+{ value:'business_contact', label:{ ko:'거래처·업무 관련 연락 — 납품, 일정, 업무 요청 등의 전화', fr:'Contacts professionnels — livraison, planning, demandes liées au travail, etc.' } },
+{ value:'other', label:{ ko:'기타', fr:'Autre' } }
+]
+}
+];
+ 
+/* ============================================================================
+[3] 엔진 — 아래 로직은 수정 불필요. (config를 읽어 설문을 구동)
+============================================================================ */
+const state = { lang:'ko', current:0, answers:{}, submitted:false };
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+ 
+const getInitialLang = () => {
+const q = new URLSearchParams(location.search).get('lang');
+if(q==='ko'||q==='fr') return q;
+const saved = localStorage.getItem('landing_lang');
+if(saved==='ko'||saved==='fr') return saved;
+return navigator.language?.toLowerCase().startsWith('fr') ? 'fr' : 'ko';
+};
+const t = key => (I18N[state.lang][key] || I18N.ko[key] || key);
+const tf = obj => (obj?.[state.lang] || obj?.ko || '');
+ 
+function applyLanguage(lang){
+state.lang = lang;
+document.documentElement.lang = lang;
+localStorage.setItem('landing_lang', lang);
+$$('[data-i18n]').forEach(el=>{
+const key = el.dataset.i18n;
+const val = I18N[lang][key];
+el.textContent = (val!==undefined && val!=='') ? val : (I18N.ko[key]||'');
+});
+$$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lang===lang)));
+document.title = t('metaTitle') || document.title;
+const meta = $('meta[name="description"]');
+if(meta && t('metaDescription')) meta.setAttribute('content', t('metaDescription'));
+if(state.submitted) renderSummary();
+else renderSurvey(false);
+}
+ 
+$$('[data-lang]').forEach(btn=>btn.addEventListener('click', ()=>{
+applyLanguage(btn.dataset.lang);
+const url = new URL(location.href);
+url.searchParams.set('lang', btn.dataset.lang);
+history.replaceState({}, '', url);
+}));
+ 
+/* Hero video */
+const heroVideo = $('#heroVideo');
+const videoFallback = $('#videoFallback');
+function loadHeroVideo(){
+if(!heroVideo) return;
+const mobile = matchMedia('(max-width: 767px)').matches;
+const src = mobile ? heroVideo.dataset.srcMobile : heroVideo.dataset.srcDesktop;
+if(!src || heroVideo.dataset.loadedSrc===src) return;
+heroVideo.dataset.loadedSrc = src;
+heroVideo.src = src; heroVideo.load();
+const p = heroVideo.play(); if(p?.catch) p.catch(()=>{});
+}
+heroVideo?.addEventListener('loadeddata', ()=>{ if(videoFallback) videoFallback.style.display='none'; });
+heroVideo?.addEventListener('error', ()=>{ if(videoFallback) videoFallback.style.display='grid'; });
+loadHeroVideo();
+let rt; addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(loadHeroVideo,180); }, {passive:true});
+ 
+/* Reveal */
+const reveals = $$('.reveal');
+if('IntersectionObserver' in window){
+const ro = new IntersectionObserver((es,obs)=>es.forEach(e=>{
+if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+}), {threshold:.12, rootMargin:'0px 0px -32px 0px'});
+reveals.forEach(el=>ro.observe(el));
+}else reveals.forEach(el=>el.classList.add('visible'));
+ 
+/* FAQ */
+$$('.faq-question').forEach(btn=>btn.addEventListener('click', ()=>btn.closest('.faq-item')?.classList.toggle('open')));
+ 
+/* ---- Survey engine (config-driven) ---- */
+const questionWrap   = $('#questionWrap');
+const questionViewport = $('#questionViewport');
+const progressText   = $('#progressText');
+const progressBar    = $('#progressBar');
+const prevBtn        = $('#prevBtn');
+const nextBtn        = $('#nextBtn');
+const msg            = $('#surveyMsg');
+const form           = $('#surveyForm');
+const success        = $('#surveySuccess');
+ 
+function total(){ return SURVEY.length; }
+ 
+function renderSurvey(){
+const q = SURVEY[state.current];
+if(!q){ questionWrap.innerHTML=''; return; }
+ 
+const gridClass = q.layout==='stack' ? 'option-grid' : 'option-grid';
+const gridStyle = q.layout==='stack' ? 'grid-template-columns:1fr' : '';
+ 
+const opts = q.options.map(o=>{
+const sel = state.answers[q.id]===o.value ? ' selected' : '';
+return `<button type="button" class="option${sel}" data-value="${o.value}">${tf(o.label)}</button>`;
+}).join('');
+ 
+questionWrap.innerHTML = `
+<section class="survey-question active">
+<h3>${tf(q.title)}</h3>
+${tf(q.help) ? `<p class="survey-help">${tf(q.help)}</p>` : ''}
+<div class="${gridClass}" data-group="${q.id}" style="${gridStyle}">${opts}</div>
+</section>`;
+ 
+$$('.option', questionWrap).forEach(btn=>{
+btn.addEventListener('click', ()=>{
+state.answers[q.id] = btn.dataset.value;
+$$('.option', questionWrap).forEach(x=>x.classList.toggle('selected', x===btn));
+msg.textContent='';
+});
+});
+ 
+progressText.textContent = `${state.current+1} / ${total()}`;
+progressBar.style.width = `${((state.current+1)/total())*100}%`;
+prevBtn.disabled = state.current===0;
+nextBtn.textContent = state.current===total()-1 ? t('submit') : t('next');
+msg.textContent='';
+}
+ 
+function validateCurrent(){
+const q = SURVEY[state.current];
+if(!state.answers[q.id]){ msg.textContent = t('needAnswer'); return false; }
+return true;
+}
+ 
+prevBtn.addEventListener('click', ()=>{
+if(state.current<=0) return;
+state.current--; renderSurvey();
+});
+ 
+nextBtn.addEventListener('click', async ()=>{
+if(!validateCurrent()) return;
+if(state.current < total()-1){ state.current++; renderSurvey(); return; }
+await submitSurvey();
+});
+ 
+function collectTracking(){
+const params = new URLSearchParams(location.search);
+const keys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'];
+const out = {};
+keys.forEach(k=>out[k]=(params.get(k)||'').slice(0,300)||null);
+out.referrer = (document.referrer||'').slice(0,500)||null;
+out.page_path = location.pathname.slice(0,300);
+out.variant = (params.get('v')||params.get('variant')||'').slice(0,80)||null;
+return out;
+}
+ 
+function payload(){
+return {
+language: state.lang,
+answers: { ...state.answers },
+website: $('#website')?.value || '',
+...collectTracking()
+};
+}
+ 
+async function submitSurvey(){
+nextBtn.disabled = true; prevBtn.disabled = true;
+nextBtn.textContent = t('sending'); msg.textContent='';
+const data = payload();
+const isLocal = location.protocol==='file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if(isLocal){ console.log('[LANDING] local survey preview', data); setTimeout(()=>showSuccess(false),250); return; }
+try{
+const res = await fetch('/api/survey', {
+method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+});
+const result = await res.json().catch(()=>({}));
+if(!res.ok || !result.ok) throw new Error(result.error || `HTTP ${res.status}`);
+showSuccess(true);
+}catch(err){
+console.error('[LANDING] survey save failed', err);
+msg.textContent = t('saveError');
+nextBtn.disabled=false; prevBtn.disabled=state.current===0; nextBtn.textContent=t('submit');
+}
+}
+ 
+function renderSummary(){
+const summary = $('#surveySummary');
+if(!summary) return;
+const rows = SURVEY.map(q=>{
+const val = state.answers[q.id];
+const opt = q.options.find(o=>o.value===val);
+return [tf(q.title), opt ? tf(opt.label) : '—'];
+});
+summary.innerHTML = rows.map(([k,v])=>`<div class="summary-row"><span>${k}</span><strong>${v}</strong></div>`).join('');
+}
+ 
+function showSuccess(saved){
+state.submitted = true;
+form.style.display='none';
+success.classList.add('show');
+$('#successBody').textContent = saved ? t('successBody') : t('localSuccessBody');
+$('.survey-success h3').textContent = saved ? t('successTitle') : t('localSuccessTitle');
+renderSummary();
+success.scrollIntoView({behavior:'smooth', block:'center'});
+}
+ 
+$('#resetSurvey').addEventListener('click', ()=>{
+Object.assign(state, { current:0, answers:{}, submitted:false });
+$('#website').value='';
+success.classList.remove('show');
+form.style.display='';
+nextBtn.disabled=false;
+renderSurvey();
+form.scrollIntoView({behavior:'smooth', block:'center'});
+});
+ 
+/* Mobile sticky */
+const sticky = $('#mobileSticky');
+const surveySection = $('#survey');
+function updateSticky(){
+if(innerWidth>767){ sticky.classList.remove('show'); sticky.setAttribute('aria-hidden','true'); return; }
+const y = scrollY;
+const show = y > innerHeight*.65 && y < surveySection.offsetTop - 180;
+sticky.classList.toggle('show', show);
+sticky.setAttribute('aria-hidden', String(!show));
+}
+addEventListener('scroll', updateSticky, {passive:true});
+addEventListener('resize', updateSticky, {passive:true});
+ 
+/* Init */
+applyLanguage(getInitialLang());
+renderSurvey();
+updateSticky();
 })();
 </script>
-
-        <!-- 기타 메뉴(플레이스홀더) -->
-        <div class="submenu-content" id="content-troubleshooting"><div class="card"><div class="card-header">장애처리</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-tech-support"><div class="card"><div class="card-header">기술지원</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-data-collection"><div class="card"><div class="card-header">데이터 수집 관리</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-ab-test"><div class="card"><div class="card-header">AB테스트 관리</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-
-        <div class="submenu-content" id="content-saas-product"><div class="card"><div class="card-header">상품 / 기능 정의</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-client-iam"><div class="card"><div class="card-header">관리자 ID 관리</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-client-tos"><div class="card"><div class="card-header">고객사 약관 설정</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-client-privacy"><div class="card"><div class="card-header">고객사 개인정보처리방침 설정</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-user-manage"><div class="card"><div class="card-header">User 생성/정보 및 권한 관리</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-user-history"><div class="card"><div class="card-header">사용자 이력 관리</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-billing-report"><div class="card"><div class="card-header">과금리포트</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-billing-invoice"><div class="card"><div class="card-header">인보이스</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-billing-payment"><div class="card"><div class="card-header">수납</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-security"><div class="card"><div class="card-header">보안</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-compliance"><div class="card"><div class="card-header">컴플라이언스</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-settings-language"><div class="card"><div class="card-header">언어 설정</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-settings-display"><div class="card"><div class="card-header">화면 설정</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-settings-call"><div class="card"><div class="card-header">통화 설정</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-        <div class="submenu-content" id="content-settings-tutorial"><div class="card"><div class="card-header">시작하기 튜토리얼</div><p class="alert-info">상세 GUI 구성 예정입니다.</p></div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal -->
-  <div class="modal" id="engineModal" aria-hidden="true">
-    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <h3 id="modalTitle"></h3>
-      <div id="modalBody"></div>
-      <button class="btn-close" id="closeModal">닫기</button>
-    </div>
-  </div>
-
-  <script>
-  /* ========= 좌측 메뉴/탭 토글 (원본) ========= */
-  document.querySelectorAll('.main-menu-toggle').forEach(toggle=>{
-    toggle.addEventListener('click',function(){
-      const submenuId=this.getAttribute('data-menu');
-      const submenuList=document.getElementById(submenuId);
-      const isActive=this.classList.contains('active');
-
-      document.querySelectorAll('.main-menu-toggle').forEach(t=>{t.classList.remove('active'); t.querySelector('.menu-arrow').textContent='chevron_right';});
-      document.querySelectorAll('.submenu-list').forEach(l=>l.classList.remove('open'));
-
-      if(!isActive){
-        this.classList.add('active');
-        this.querySelector('.menu-arrow').textContent='expand_more';
-        submenuList.classList.add('open');
-        const activeSubmenu=submenuList.querySelector('.submenu-link.active');
-        if(!activeSubmenu){ submenuList.querySelector('.submenu-link')?.click(); }
-        else { activeSubmenu.click(); }
-      }
-    });
-  });
-
-  document.querySelectorAll('.submenu-link').forEach(link=>{
-    link.addEventListener('click',function(e){
-      e.preventDefault();
-      const targetContentId=this.getAttribute('data-target');
-      const submenuTitle=this.textContent.trim().replace(/^\d+\)\s*/,'');
-
-      const parentToggle=this.closest('.submenu-list')?.previousElementSibling;
-      let mainTitle='';
-      if(parentToggle){
-        const titleDiv=parentToggle.querySelector('div');
-        const icon=titleDiv?.querySelector('.material-symbols-outlined');
-        const textNode=titleDiv?.cloneNode(true);
-        if(textNode && icon) textNode.removeChild(textNode.querySelector('.material-symbols-outlined'));
-        mainTitle=(textNode?.textContent || '').trim();
-      }
-
-      document.querySelectorAll('.submenu-link').forEach(l=>l.classList.remove('active'));
-      this.classList.add('active');
-      document.querySelectorAll('.submenu-content').forEach(c=>c.classList.remove('active'));
-      document.getElementById(targetContentId).classList.add('active');
-
-      const pathHTML=`홈 <span style="margin:0 5px;">&gt;</span> ${mainTitle} <span style="margin:0 5px;">&gt;</span> <span id="current-submenu-title" style="font-weight:700;">${submenuTitle}</span>`;
-      document.querySelector('.current-menu-path').innerHTML=pathHTML;
-
-      const firstTabBtn=document.querySelector(`#${targetContentId} .tabs .tab-btn`);
-      const allTabContent=document.querySelectorAll(`#${targetContentId} .tab-content`);
-      allTabContent.forEach(c=>c.classList.remove('active'));
-      if(firstTabBtn){
-        document.querySelectorAll(`#${targetContentId} .tabs .tab-btn`).forEach(btn=>btn.classList.remove('active'));
-        firstTabBtn.classList.add('active');
-        document.getElementById(firstTabBtn.getAttribute('data-target'))?.classList.add('active');
-      }
-
-      // 테이블 UX 초기화 훅
-      if(targetContentId==='content-ai-model'){ initHistory(); }
-      if(targetContentId==='content-operation-report'){ initOperationReport(); }
-    });
-  });
-
-  document.addEventListener('click',function(e){
-    const btn=e.target.closest('.tab-btn');
-    if(!btn) return;
-    const targetId=btn.getAttribute('data-target');
-    const container=btn.closest('.card');
-    container.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    container.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
-    document.getElementById(targetId)?.classList.add('active');
-
-    // 탭별 초기화
-    if(targetId==='tab-ondev-model'){ initHistory(); }
-    if(targetId==='tab-sla-summary' || targetId==='tab-monthly-report' || targetId==='tab-incident-report'){ initOperationReport(targetId); }
-  });
-
-  /* ========= (AI 모델) 히스토리: 필터/정렬 (원본) ========= */
-  const SKEY='ixio.history.state.v1';
-  const historyTable=document.getElementById('history-table');
-  const tbody=historyTable?.querySelector('tbody')||null;
-  const rows=tbody?[...tbody.querySelectorAll('tr')]:[];
-
-  function uniqueValues(idx){
-    return [...new Set(rows.map(r=>r.cells[idx].textContent.trim()))].sort((a,b)=>a.localeCompare(b));
-  }
-  const COL={ customer:0, engine:1, version:2, os:3, title:4, update:5, addr:6, date:7, latest:8 };
-
-  function fillCustomer(){
-    const sel=document.getElementById('history-customer');
-    if(!sel) return;
-    const values=uniqueValues(COL.customer);
-    sel.innerHTML='<option value="__all__">전체</option>'+values.map(v=>`<option value="${v}">${v}</option>`).join('');
-  }
-
-  function buildMulti(id, values){
-    const box=document.getElementById(id);
-    if(!box) return;
-    const panel=box.querySelector('.multi-panel');
-    panel.dataset.count=values.length;
-    panel.insertAdjacentHTML('beforeend', values.map(v=>`<label class="multi-option"><input type="checkbox" value="${v}"/><span>${v}</span></label>`).join(''));
-    const search=panel.querySelector('.multi-search');
-    const toggle=box.querySelector('.multi-toggle');
-
-    toggle.addEventListener('click', ()=>{
-      const opened=document.querySelector('.multi.open');
-      if(opened && opened!==box) opened.classList.remove('open');
-      box.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', box.classList.contains('open'));
-    });
-    document.addEventListener('click', e=>{
-      if(!box.contains(e.target)) box.classList.remove('open');
-    });
-    search.addEventListener('input', ()=>{
-      const q=search.value.trim().toLowerCase();
-      panel.querySelectorAll('.multi-option').forEach(opt=>{
-        const t=opt.textContent.trim().toLowerCase();
-        opt.style.display=t.includes(q)?'flex':'none';
-      });
-    });
-  }
-
-  function renderChips(state){
-    const area=document.getElementById('state-chips');
-    if(!area) return;
-    const chips=[];
-    if(state.customer && state.customer!=='__all__') chips.push(`고객사=${state.customer}`);
-    if(state.engine?.length) chips.push(`엔진=${state.engine.join(', ')}`);
-    if(state.os?.length) chips.push(`OS=${state.os.join(', ')}`);
-    area.innerHTML=chips.map(t=>`<span class="chip">${t}</span>`).join('');
-  }
-
-  function applyFilter(state){
-    if(!rows.length) return;
-    let visible=0;
-    rows.forEach(tr=>{
-      const c=(tr.cells[COL.customer].textContent||'').trim();
-      const e=(tr.cells[COL.engine].textContent||'').trim();
-      const o=(tr.cells[COL.os].textContent||'').trim();
-      const okCustomer=(state.customer==='__all__'|| state.customer===c);
-      const okEngine=(!state.engine?.length)|| state.engine.some(v=>e.includes(v));
-      const okOS=(!state.os?.length)|| state.os.includes(o);
-      const show=okCustomer && okEngine && okOS;
-      tr.style.display= show? '' : 'none';
-      if(show) visible++;
-    });
-    document.getElementById('empty-msg')?.style && (document.getElementById('empty-msg').style.display=visible? 'none':'block');
-  }
-
-  function parseDate(s){ return new Date(s.replace(/\./g,'-')); }
-  function cmp(a,b,key){
-    if(!a||!b) return 0;
-    const ia=COL[key];
-    const va=a.cells[ia]?.textContent.trim()||'';
-    const vb=b.cells[ia]?.textContent.trim()||'';
-    if(key==='date') return parseDate(va)-parseDate(vb);
-    if(key==='version'){
-      const pa=va.replace(/^v/i,'').split('.').map(Number), pb=vb.replace(/^v/i,'').split('.').map(Number);
-      for(let i=0;i<Math.max(pa.length,pb.length);i++){ const da=(pa[i]||0)-(pb[i]||0); if(da!==0) return da; }
-      return 0;
-    }
-    return va.localeCompare(vb,'ko',{numeric:true});
-  }
-  function applySort(sorters){
-    if(!tbody) return;
-    const arr=rows.slice();
-    arr.sort((r1,r2)=>{
-      for(const s of sorters){
-        const d=cmp(r1,r2,s.key);
-        if(d!==0) return s.dir==='asc'? d : -d;
-      }
-      return 0;
-    });
-    const frag=document.createDocumentFragment();
-    arr.forEach(r=>frag.appendChild(r));
-    tbody.appendChild(frag);
-  }
-  function attachSortUI(){
-    if(!historyTable) return;
-    const state = loadState();
-    const ths = [...historyTable.tHead.rows[0].cells];
-    ths.forEach(th=>{
-      const key = th.dataset.key; if(!key) return;
-      const box = th.querySelector('.sorter'); if(!box) return;
-      box.innerHTML = '';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sort-toggle';
-      btn.setAttribute('aria-label', `${th.textContent.trim()} 정렬 (Shift+클릭 다중 정렬)`);
-      const up = document.createElement('span'); up.className = 'sort-icon sort-up'; up.textContent = '▲';
-      const down = document.createElement('span'); down.className = 'sort-icon sort-down'; down.textContent = '▼';
-      btn.append(up, down); box.append(btn);
-
-      const thisSorter = (state.sorters||[]).find(s=>s.key===key);
-      if(thisSorter){ th.setAttribute('aria-sort', thisSorter.dir==='asc' ? 'ascending' : 'descending'); }
-      else{ th.removeAttribute('aria-sort'); }
-
-      function cycle(e){
-        const multi = e && e.shiftKey;
-        let sorters = multi ? (state.sorters||[]) : [];
-        const cur = (state.sorters||[]).find(s=>s.key===key)?.dir || 'none';
-        const next = cur === 'none' ? 'asc' : (cur === 'asc' ? 'desc' : 'none');
-        sorters = sorters.filter(s=>s.key!==key);
-        if(next !== 'none') sorters.push({key, dir: next});
-        state.sorters = sorters; saveState(state);
-        ths.forEach(t=>t.removeAttribute('aria-sort'));
-        if(next==='asc') th.setAttribute('aria-sort', 'ascending');
-        if(next==='desc') th.setAttribute('aria-sort', 'descending');
-        applySort(sorters);
-      }
-      btn.addEventListener('click', cycle);
-      btn.addEventListener('keydown', (ev)=>{ if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); cycle(ev); } });
-    });
-
-    if(!(state.sorters && state.sorters.length)){
-      state.sorters = [{key:'date', dir:'desc'}];
-      saveState(state);
-    }
-    applySort(state.sorters);
-
-    const thMap = Object.fromEntries(ths.map(th=>[th.dataset.key, th]));
-    (state.sorters||[]).forEach(s=>{
-      const th = thMap[s.key]; if(!th) return;
-      th.setAttribute('aria-sort', s.dir==='asc'?'ascending':'descending');
-    });
-  }
-  function loadState(){ try{ return JSON.parse(sessionStorage.getItem(SKEY)) || {}; }catch{ return {}; } }
-  function saveState(s){ sessionStorage.setItem(SKEY, JSON.stringify(s)); }
-
-  /* ===== 엔진 Info 아이콘 + 모달 ===== */
-  const modal=document.getElementById('engineModal');
-  const modalTitle=document.getElementById('modalTitle');
-  const modalBody=document.getElementById('modalBody');
-  const closeModal=document.getElementById('closeModal');
-
-  const engineDetails={
-    "STT": {
-      title:"STT (Speech-to-Text)",
-      kv:{ "기능":"음성 → 텍스트 변환", "권장 사용처":"통화 요약, 검색 인덱싱, 자막", "지원 예시":"영어/말레이/한국어(고객사 패키지별 상이)"},
-      effects:["문장 단위 인식 안정성 향상","커스텀 용어/도메인 사전 적용 가능","온디바이스 저지연(네트워크 독립)"],
-      metrics:["WER(단어 오류율)","RTF(실시간성 지표)","OOV 인식률(용어 사전 효과)"],
-      cautions:["소음 환경에서는 NR/VAD와 조합 권장","사전 미등록 전문용어는 인식률 저하 가능"]
-    },
-    "NR": {
-      title:"NR (Noise Reduction)",
-      kv:{ "기능":"배경 소음 억제/감소", "권장 사용처":"야외/차량/매장 등 소음 환경","지원 예시":"AEC(에코 제거)와 병행 가능"},
-      effects:["SNR 개선으로 STT 품질 간접 향상","연속 대화에서 피로도 감소"],
-      metrics:["SNR(dB) 개선폭","PESQ/ViSQOL(청취 품질)"],
-      cautions:["과도한 NR은 음성 왜곡 가능 → 보정 파라미터 튜닝 필요"]
-    },
-    "STT/NR": {
-      title:"STT/NR (통합 인식+소음저감)",
-      kv:{ "기능":"NR 전처리 → STT 파이프라인 통합", "권장 사용처":"실사용 통화/콜센터/현장 통화","지원 예시":"영/말레이 번들, 한국어 번들"},
-      effects:["잡음 환경 인식률 ↑, 지연 최소화","도메인 사전+온디바이스로 개인정보 노출 최소화"],
-      metrics:["WER @Noisy","E2E 지연(ms)","CPU/GPU 점유율(모바일)"],
-      cautions:["디바이스 성능별 모델 사이즈 선택 필요","NR 강도 과하면 화자 음질 저하"]
-    },
-    "ITN": {
-      title:"ITN (Inverse Text Normalization)",
-      kv:{ "기능":"텍스트 정규화(“십오만 삼천” → “153,000”)", "권장 사용처":"금액/날짜/시간/주소 등 구조화","지원 예시":"다국어 숫자·단위/약어 변환"},
-      effects:["데이터 정제 비용 절감","검색·통계·청구 연계 정확도 향상"],
-      metrics:["정규화 정확도(Precision/Recall)","에러 유형(과정규화/미정규화)"],
-      cautions:["언어·지역 포맷 규칙 차이 반영 필요","모호한 발화는 룰/ML 하이브리드 권장"]
-    },
-    "VP": {
-      title:"VP (Voice Processing: VAD/AEC/NR)",
-      kv:{ "기능":"음성 구간 검출(VAD), 에코 제거(AEC), 소음 저감(NR)", "권장 사용처":"실시간 콜, 듀플렉스 통화", "지원 예시":"Android/iOS 네이티브 DSP 연동"},
-      effects:["불필요 무음/잡음 컷으로 처리량↓","발화 시작/끝 탐지 정확도↑, 인터럽션 UX 개선"],
-      metrics:["VAD F1(발화 구간 탐지)","AEC ERLE(dB)","지연(ms)"],
-      cautions:["기기별 마이크/오디오 스택 편차 고려","AEC 튜닝 실패 시 잔향/지연 이슈 발생"]
-    }
-  };
-
-  /* ===== KPI Info 정의 추가 ===== */
-  const kpiDetails = {
-    "Server Availability": {
-      title: "Server Availability",
-      kv: {
-        "의미": "월간 기준으로 서비스가 정상적으로 응답한 시간 비율",
-        "측정 방법": "((총 시간 - 장애/점검 시간) ÷ 총 시간) × 100",
-        "목표 예시": "≥ 99%"
-      },
-      effects: [
-        "SLA 위반 여부를 가장 먼저 판단하는 상위 지표",
-        "다운타임 1건만 있어도 퍼센트가 크게 떨어질 수 있음"
-      ],
-      metrics: [
-        "월간 가용성(%)",
-        "다운타임(분)",
-        "Error Budget 소진율"
-      ],
-      cautions: [
-        "계획 점검 시간을 포함/제외할지 합의 필요",
-        "리전/고객사별로 따로 계산할 수 있음"
-      ]
-    },
-    "API Response Time (avg)": {
-      title: "API Response Time (avg)",
-      kv: {
-        "의미": "API 요청 ~ 응답까지 걸린 평균 시간(ms)",
-        "권장": "사용자 체감 200ms 이하 유지",
-        "보조": "p95, p99 같이 고분위수로도 함께 봄"
-      },
-      effects: [
-        "지연이 커지면 실제 ASR/사기탐지 품질이 좋아도 UX는 나빠짐",
-        "게이트웨이/외부 모델 호출 구간에서 지연이 많이 발생"
-      ],
-      metrics: [
-        "avg(ms)",
-        "p95(ms)",
-        "게이트웨이 구간 지연"
-      ],
-      cautions: [
-        "배치/관리성 API는 별도 그룹으로 빼는 게 안전",
-        "외부 API 연동 시 타사 SLA에 영향 받음"
-      ]
-    },
-    "API Success Rate": {
-      title: "API Success Rate",
-      kv: {
-        "의미": "전체 호출 중 성공(2xx/정상 코드) 비율",
-        "측정 방법": "(성공 호출 수 ÷ 전체 호출 수) × 100",
-        "목표 예시": "≥ 99%"
-      },
-      effects: [
-        "게이트웨이 장애, 인증 실패, 백엔드 오류를 한눈에 확인",
-        "구간별 모듈 성공률과 비교해 병목 파악 가능"
-      ],
-      metrics: [
-        "성공률(%)",
-        "실패 코드 TOP5",
-        "고객사/리전 별 성공률"
-      ],
-      cautions: [
-        "클라이언트 잘못(400대)을 제외할지 포함할지 정의가 필요",
-        "일시적 서킷브레이크/재시도 로직이 있으면 실제 사용자 영향과 차이가 날 수 있음"
-      ]
-    },
-    "STT CRR": {
-      title: "STT CRR (Correct Recognition Rate)",
-      kv: {
-        "의미": "전체 단어 중 정확히 인식된 비율",
-        "적용": "On-device STT 품질 평가",
-        "언어 예시": "Malay, English, Korean 등"
-      },
-      effects: [
-        "통화 요약 등 2차 LLM 처리를 올려도 처음 인식률이 낮으면 결과가 나빠짐"
-      ],
-      metrics: [
-        "CRR(%)",
-        "데이터셋/도메인별 CRR"
-      ],
-      cautions: [
-        "소음/사투리/전문어가 많을수록 떨어짐 → NR/사전과 함께 봐야 함"
-      ]
-    },
-    "STT WRR": {
-      title: "STT WRR (Word Recognition Rate)",
-      kv: {
-        "의미": "음성에 등장한 단어를 얼마나 인식했는지 보는 지표",
-        "목표 예시": "≥ 75%",
-        "현재 이슈": "영어 WRR 저하"
-      },
-      effects: [
-        "WRR 하락은 곧바로 고객사가 보는 SLA 위반으로 이어질 수 있음"
-      ],
-      metrics: [
-        "WRR(%)",
-        "언어별 WRR",
-        "소스별 WRR(현장/콜센터)"
-      ],
-      cautions: [
-        "테스트 코퍼스가 실제 트래픽과 다르면 수치 차이 발생",
-        "언어 혼합(Code-switching)은 별도 튜닝 필요"
-      ]
-    },
-    "Scam Detection TPR": {
-      title: "Scam Detection TPR",
-      kv: {
-        "의미": "실제 사기/보이스피싱을 얼마나 잘 잡아냈는지(재현율)",
-        "목표 예시": "≥ 90%",
-        "사용처": "통신사/고객사 보안 탐지"
-      },
-      effects: [
-        "TPR이 높을수록 보안팀 만족도↑",
-        "신규 룰/모델 배포 후 가장 먼저 확인하는 값"
-      ],
-      metrics: [
-        "TPR(%)",
-        "탐지된 케이스 수",
-        "모델/룰 버전"
-      ],
-      cautions: [
-        "TPR만 올리면 FPR(오탐)도 같이 올라갈 수 있음 → 균형 필요"
-      ]
-    },
-    "Scam Detection FPR": {
-      title: "Scam Detection FPR",
-      kv: {
-        "의미": "정상 통화를 잘못 사기로 판단한 비율(오탐)",
-        "목표 예시": "≤ 8%",
-        "현재 이슈": "특정 리전 false alarm"
-      },
-      effects: [
-        "FPR가 높으면 사용자/고객사 불만이 바로 올라옴",
-        "배포시 게이팅(A/B) 없으면 리전에 일괄 영향"
-      ],
-      metrics: [
-        "FPR(%)",
-        "리전별 FPR",
-        "룰/스코어 임계값"
-      ],
-      cautions: [
-        "데이터가 적은 리전은 분모가 작아 수치가 요동칠 수 있음",
-        "신규 룰은 관찰 기간을 두고 단계적 확장 필요"
-      ]
-    }
-  };
-
-  function detailHTML(obj){
-    const kv = Object.entries(obj.kv||{}).map(([k,v])=>`<div>${k}</div><div>${v}</div>`).join('');
-    const effects = (obj.effects||[]).map(x=>`<li>${x}</li>`).join('');
-    const metrics = (obj.metrics||[]).map(x=>`<span class="chip">${x}</span>`).join('');
-    const cautions = (obj.cautions||[]).map(x=>`<li>${x}</li>`).join('');
-    return `
-      <h4>개요</h4>
-      <div class="kv">${kv}</div>
-      <h4>주요 효과</h4>
-      <ul class="bul">${effects}</ul>
-      <h4>측정 지표(예시)</h4>
-      <div class="metric">${metrics}</div>
-      <h4>주의 사항</h4>
-      <ul class="bul">${cautions}</ul>
-    `;
-  }
-  function openEngineModal(type){
-    const key = engineDetails[type] ? type : (engineDetails[type?.split('/')[0]] ? type.split('/')[0] : null);
-    modalTitle.innerText = (engineDetails[key]?.title || (type + " 엔진 정보"));
-    modalBody.innerHTML = engineDetails[key] ? detailHTML(engineDetails[key]) : "상세 정보가 없습니다.";
-    modal.style.display='flex';
-    modal.setAttribute('aria-hidden','false');
-  }
-
-  /* ===== KPI 모달용 HTML 생성 ===== */
-  function kpiDetailHTML(obj){
-    const kv = Object.entries(obj.kv || {})
-      .map(([k,v]) => `<div>${k}</div><div>${v}</div>`)
-      .join('');
-    const effects = (obj.effects || []).map(x => `<li>${x}</li>`).join('');
-    const metrics = (obj.metrics || []).map(x => `<span class="chip">${x}</span>`).join('');
-    const cautions = (obj.cautions || []).map(x => `<li>${x}</li>`).join('');
-
-    return `
-      <h4>개요</h4>
-      <div class="kv">${kv}</div>
-      <h4>관련 의미/효과</h4>
-      <ul class="bul">${effects}</ul>
-      <h4>참고 지표</h4>
-      <div class="metric">${metrics}</div>
-      <h4>주의 사항</h4>
-      <ul class="bul">${cautions}</ul>
-    `;
-  }
-
-  function openKpiModal(metric){
-    const info = kpiDetails[metric];
-    modalTitle.innerText = info ? info.title : metric;
-    modalBody.innerHTML = info ? kpiDetailHTML(info) : "상세 정보가 없습니다.";
-    modal.style.display = 'flex';
-    modal.setAttribute('aria-hidden', 'false');
-  }
-
-  closeModal&& (closeModal.onclick=()=>{ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
-  window.addEventListener('click', e=>{ if(e.target===modal){ closeModal?.click(); } });
-  window.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.style.display==='flex'){ closeModal?.click(); } });
-
-  function injectInfoIcons(tableSel){
-    const infoMap={ "STT/NR":"인식+소음저감 통합", "ITN":"정규화(숫자/단위/약어)", "VP":"VAD/AEC/NR", "STT":"음성→텍스트", "NR":"소음 제거" };
-    document.querySelectorAll(`${tableSel} tbody tr`).forEach(tr=>{
-      const engineCell = tr.cells[1];
-      if(!engineCell || engineCell.querySelector('.info-icon')) return;
-      const type = engineCell.textContent.trim();
-      if(!type) return;
-      const tip = infoMap[type] || `${type} 엔진`;
-      const span = document.createElement('span');
-      span.className='info-icon';
-      span.dataset.type=type;
-      span.dataset.info=tip;
-      span.textContent='info';
-      span.title='자세히 보기';
-      span.addEventListener('click', (e)=>{ e.stopPropagation(); openEngineModal(type); });
-      engineCell.appendChild(span);
-    });
-  }
-
-  /* ===== KPI 테이블에 아이콘 주입 ===== */
-  function injectKpiInfo(tableSelector){
-    const table = document.querySelector(tableSelector);
-    if (!table) return;
-
-    const rows = table.tBodies[0]?.rows || [];
-    [...rows].forEach(tr => {
-      const metricCell = tr.cells[0];
-      if (!metricCell) return;
-
-      const metricName = metricCell.textContent.trim();
-      if (!kpiDetails[metricName]) return;
-      if (metricCell.querySelector('.info-icon')) return;
-
-      const tip = kpiDetails[metricName].kv?.["의미"] || metricName + " 설명";
-      const span = document.createElement('span');
-      span.className = 'info-icon';
-      span.dataset.info = tip;
-      span.dataset.metric = metricName;
-      span.textContent = 'info';
-      span.title = '자세히 보기';
-
-      span.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openKpiModal(metricName);
-      });
-
-      metricCell.appendChild(span);
-    });
-  }
-
-  function buildUpdateCells(scope){
-    const targets = scope.querySelectorAll('td.col-update');
-    targets.forEach(td=>{
-      if(td.dataset.enhanced) return;
-      const text = td.getAttribute('title') || td.textContent.trim();
-      td.innerHTML = `
-        <span class="update-wrap" role="group">
-          <span class="update-text">${text}</span>
-          <span class="update-fade"></span>
-          <button type="button" class="update-toggle" aria-expanded="false" aria-label="업데이트 상세 더보기">
-            <span class="material-symbols-outlined">expand_more</span> 더보기
-          </button>
-        </span>
-      `;
-      const wrap = td.querySelector('.update-wrap');
-      const btn = td.querySelector('.update-toggle');
-      btn.addEventListener('click', ()=>{
-        const exp = wrap.classList.toggle('expanded');
-        btn.setAttribute('aria-expanded', String(exp));
-        btn.innerHTML = exp
-          ? `<span class="material-symbols-outlined">expand_less</span> 접기`
-          : `<span class="material-symbols-outlined">expand_more</span> 더보기`;
-      });
-      td.dataset.enhanced = '1';
-    });
-  }
-
-  function enhanceTablesForUX(){
-    buildUpdateCells(document);
-    injectInfoIcons('#status-table');
-    injectInfoIcons('#history-table');
-  }
-
-  function initHistory(){
-    if(!historyTable) return;
-    fillCustomer();
-    const engines=[...new Set(rows.map(r=>r.cells[COL.engine].textContent.trim()))].sort((a,b)=>a.localeCompare(b));
-    const oses=[...new Set(rows.map(r=>r.cells[COL.os].textContent.trim()))].sort((a,b)=>a.localeCompare(b));
-
-    if(!document.getElementById('engine-multi').dataset.ready){
-      buildMulti('engine-multi', engines);
-      document.getElementById('engine-multi').dataset.ready='1';
-    }
-    if(!document.getElementById('os-multi').dataset.ready){
-      buildMulti('os-multi', oses);
-      document.getElementById('os-multi').dataset.ready='1';
-    }
-
-    const customerSel=document.getElementById('history-customer');
-    const engineBox=document.getElementById('engine-multi');
-    const osBox=document.getElementById('os-multi');
-
-    const st=loadState();
-    if(st.customer){ customerSel.value=st.customer; }
-    if(st.engine?.length){ engineBox.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=st.engine.includes(cb.value)); }
-    if(st.os?.length){ osBox.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=st.os.includes(cb.value)); }
-
-    function gather(){
-      const state=loadState();
-      state.customer=customerSel.value;
-      state.engine=[...engineBox.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value);
-      state.os=[...osBox.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value);
-      saveState(state); renderChips(state); applyFilter(state);
-    }
-    customerSel.onchange=gather;
-    engineBox.addEventListener('change',e=>{ if(e.target.matches('input[type=checkbox]')) gather(); });
-    osBox.addEventListener('change',e=>{ if(e.target.matches('input[type=checkbox]')) gather(); });
-
-    document.getElementById('filter-reset').onclick=()=>{
-      customerSel.value='__all__';
-      engineBox.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);
-      osBox.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);
-      const s=loadState(); s.customer='__all__'; s.engine=[]; s.os=[]; saveState(s);
-      renderChips(s); applyFilter(s);
-    };
-
-    renderChips(loadState());
-    applyFilter(loadState());
-    attachSortUI();
-    enhanceTablesForUX();
-  }
-
-  /* ===== (운영/분석 리포트) 탭별 간단 정렬 초기화 ===== */
-  function attachLightSort(tableEl, opts={}){
-    if(!tableEl) return;
-    const ths = [...tableEl.tHead.rows[0].cells];
-    const sevOrder = { 'L3':3,'Critical (L3)':3, 'L2':2,'Major (L2)':2, 'L1':1,'Minor (L1)':1 };
-
-    const text=(tr, idx)=>(tr.cells[idx]?.innerText||'').trim();
-    const cmpFactory=(idx)=> (a,b)=>{
-      if(opts.severityFirst && idx===opts.severityCol){
-        const sa=a.dataset.sev||text(a,idx), sb=b.dataset.sev||text(b,idx);
-        const va=sevOrder[sa]||0, vb=sevOrder[sb]||0; return vb-va;
-      }
-      const ta=text(a,idx), tb=text(b,idx);
-      const na=parseFloat(ta.replace(/[^\d.]/g,'')), nb=parseFloat(tb.replace(/[^\d.]/g,''));
-      if(!isNaN(na) && !isNaN(nb)) return na-nb;
-      return ta.localeCompare(tb,'en',{numeric:true});
-    };
-
-    ths.forEach((th, idx)=>{
-      const box = th.querySelector('.sorter'); if(!box) return;
-      box.innerHTML='';
-      const btn=document.createElement('button');
-      btn.type='button'; btn.className='sort-toggle';
-      const up=document.createElement('span'); up.className='sort-icon sort-up'; up.textContent='▲';
-      const down=document.createElement('span'); down.className='sort-icon sort-down'; down.textContent='▼';
-      btn.append(up,down); box.append(btn);
-
-      let dir=null;
-      const cmp=cmpFactory(idx);
-      btn.addEventListener('click', ()=>{
-        dir = dir==='asc' ? 'desc' : dir==='desc' ? null : 'asc';
-        const rows=[...tableEl.tBodies[0].rows];
-        if(dir){
-          rows.sort((a,b)=> dir==='asc' ? cmp(a,b) : -cmp(a,b));
-          const frag=document.createDocumentFragment();
-          rows.forEach(r=>frag.appendChild(r));
-          tableEl.tBodies[0].appendChild(frag);
-        }
-        ths.forEach(t=>t.removeAttribute('aria-sort'));
-        if(dir==='asc') th.setAttribute('aria-sort','ascending');
-        if(dir==='desc') th.setAttribute('aria-sort','descending');
-      });
-    });
-  }
-
-  function initOperationReport(targetId){
-    // SLA 요약
-    if(!targetId || targetId==='tab-sla-summary'){
-      attachLightSort(document.getElementById('sla-severity-table'), {severityFirst:true, severityCol:0});
-      attachLightSort(document.getElementById('sla-metrics-table'));
-    }
-    // 월간 리포트
-    if(!targetId || targetId==='tab-monthly-report'){
-      attachLightSort(document.getElementById('monthly-kpi-table'));
-      attachLightSort(document.getElementById('monthly-violation-table'));
-      // 필터 칩은 위에서 한 번 만들었으므로 여기서는 KPI 아이콘만 주입
-      injectKpiInfo('#monthly-kpi-table');
-    }
-    // 장애 리포트
-    if(!targetId || targetId==='tab-incident-report'){
-      attachLightSort(document.getElementById('incident-table'), {severityFirst:true, severityCol:2});
-    }
-  }
-
-  /* 초기 표시: 운영/분석 리포트 탭 준비 + AI 모델 UX 보강 */
-  document.addEventListener('DOMContentLoaded',function(){
-    document.querySelectorAll('.submenu-content').forEach(c=>c.classList.remove('active'));
-    document.getElementById('content-operation-report').classList.add('active');
-
-    const firstTabBtn=document.querySelector('#content-operation-report .tabs .tab-btn');
-    if(firstTabBtn){
-      document.querySelectorAll('#content-operation-report .tab-btn').forEach(btn=>btn.classList.remove('active'));
-      firstTabBtn.classList.add('active');
-      document.querySelectorAll('#content-operation-report .tab-content').forEach(tc=>tc.classList.remove('active'));
-      const firstTarget=firstTabBtn.getAttribute('data-target');
-      document.getElementById(firstTarget)?.classList.add('active');
-    }
-
-    initOperationReport();
-    enhanceTablesForUX();
-    injectKpiInfo('#monthly-kpi-table');
-  });
-  </script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  if (!window.Chart) return;
-
-  const css = getComputedStyle(document.documentElement);
-  const C_PRIMARY = css.getPropertyValue('--brand-primary').trim() || '#2563EB';
-  const C_NEUTRAL = css.getPropertyValue('--border-strong').trim() || '#CBD5E1';
-  const C_SUCCESS = css.getPropertyValue('--success').trim() || '#14B8A6';
-
-  const num = (s)=> typeof s==='number' ? s : parseFloat(String(s||'').replace(/[^\d.]/g,''));
-
-  const slaVal = num(document.getElementById('kpi-sla')?.textContent || 86);
-  const elSla = document.getElementById('chart-sla');
-  if (elSla) new Chart(elSla, {
-    type: 'doughnut',
-    data: { labels:['달성','미달'],
-      datasets:[{ data:[slaVal, 100 - slaVal], backgroundColor:[C_PRIMARY, C_NEUTRAL] }]
-    },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'72%', radius:'90%',
-      plugins:{ legend:{display:false}, tooltip:{enabled:true} }
-    }
-  });
-
-  const avail = num(document.getElementById('kpi-avail')?.textContent || '99.92');
-  const elAvail = document.getElementById('chart-avail');
-  if (elAvail) new Chart(elAvail, {
-    type: 'bar',
-    data: {
-      labels:['Availability'],
-      datasets:[
-        { type:'line', data:[99], borderColor:C_SUCCESS, borderWidth:2, borderDash:[4,4],
-          pointRadius:0, fill:false, order:0 },
-        { type:'bar', data:[avail], backgroundColor:C_PRIMARY, borderWidth:0, order:1 }
-      ]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{enabled:true} },
-      scales:{
-        x:{ grid:{display:false} },
-        y:{ min:98.5, max:100, ticks:{ stepSize:0.5 }, grid:{ color:C_NEUTRAL } }
-      }
-    }
-  });
-
-  const elRt = document.getElementById('chart-rt');
-  if (elRt) {
-    const labels14 = Array.from({length:14}, (_,i)=>`D-${14-i}`);
-    const rtSeries = labels14.map(()=> 210 + Math.round(Math.random()*50));
-    new Chart(elRt, {
-      type: 'line',
-      data: { labels:labels14,
-        datasets:[{ data:rtSeries, fill:false, borderColor:C_PRIMARY, tension:.3, pointRadius:0, borderWidth:2 }]
-      },
-      options:{
-        responsive:true, maintainAspectRatio:false,
-        plugins:{ legend:{display:false}, tooltip:{enabled:true} },
-        scales:{ x:{ grid:{display:false} }, y:{ suggestedMin:160, suggestedMax:300, grid:{ color:C_NEUTRAL } } }
-      }
-    });
-  }
-
-  const sr = num(document.getElementById('kpi-sr')?.textContent || '99.3');
-  const elSr = document.getElementById('chart-success');
-  if (elSr) new Chart(elSr, {
-    type: 'doughnut',
-    data: { labels:['성공','실패'],
-      datasets:[{ data:[sr, 100 - sr], backgroundColor:[C_PRIMARY, C_NEUTRAL] }]
-    },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'72%', radius:'90%',
-      plugins:{ legend:{display:false}, tooltip:{enabled:true} }
-    }
-  });
-
-  document.querySelectorAll('#content-operation-report .tab-btn')
-    .forEach(b => b.addEventListener('click', () =>
-      setTimeout(() => {
-        for (const id in Chart.instances) { Chart.instances[id].resize?.(); }
-      }, 50)
-    ));
-});
-</script>
+<script src="tracking.js"></script>
 </body>
 </html>
+ 
+ 
+ 
